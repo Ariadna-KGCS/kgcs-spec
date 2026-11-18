@@ -4,6 +4,13 @@ All notable changes to the KGCS standard. Consumers (`kgcs-pipeline`, `kgcs-serv
 
 ## [Unreleased]
 
+### Proposed — ADR-0005, *Two graphs: KGCS and the local graph* (status **Proposed**, amended 2026-11-18)
+
+- **ADR-0005** (`docs/adr/ADR-0005-local-graph.md`, commit `aad6fbe`, on `feature/spec-v1.2-decision`) records where organisation-specific security state lives, how it references KGCS by key, and what is never written into KGCS at run time (D1–D6). It is **Proposed, not Accepted**: acceptance is pending a planned ADR on edge classes (ADR-0008, not yet written) and HC review of the amended wording. No ontology, shape, contract or fixture changes; no spec release.
+- **Amended 2026-11-18.** D1 is rewritten as *logical separation mandatory, physical separation a deployment profile*: separate databases by default, a single database only as a conditional profile (never dumped or shared; every refresh exports, restores, re-imports and re-attaches by key; references to ATLAS nodes stay keys). D3 key names are corrected: a local node carries the KGCS key under a local property (`kgcs` plus the KGCS key property, for example `kgcsCveId`), never under the KGCS property name, with the build stamp `<pipelineCommit>@<buildTimestamp>` (v1.2.1 builds carry no `BuildMetadata.buildId`). The references to curated third-party edges in D4 and D6 now point at the planned ADR on edge classes instead of an exception defined elsewhere.
+- **Evidence for the amendment** (analysis against v1.2.1 and `kgcs-pipeline` `devel`; nothing executed against a database): of the 50 SHACL node shapes one (`atlas:AtlasBoundaryShape`) fails on a local edge into an ATLAS technique; of the 35 post-load checks one (`atlas_boundary`) does. The refresh cost of the single-database profile is not measured.
+- **Implied work, none of it done here:** a "Local graph" section in `docs/EXTENDING.md`, a new invariant in `contracts/agent-consumable-schema.md`, a local-observation module with its own ADR, a public-build gate (zero nodes with the local marker label) and `BuildMetadata.buildId` in the build-metadata successor module.
+
 ## [1.2.1] — 2026-09-27
 
 ### Changed — ATLAS edge names (ADR-0004 open question 1, HC answer applied)
