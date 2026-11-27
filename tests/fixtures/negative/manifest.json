@@ -277,5 +277,463 @@
         "severity": "sh:Violation"
       }
     ]
+  },
+  "kev-missing-due-date.ttl": {
+    "description": "decision.shacl KevEntryShape: dueDate missing (required by the CISA KEV schema)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:kev-2",
+        "path": "kev#due_date",
+        "constraint": "sh:MinCountConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "kev-ransomware-vocab.ttl": {
+    "description": "decision.shacl KevEntryShape: knownRansomwareCampaignUse outside {Known, Unknown}",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:kev-2",
+        "path": "kev#known_ransomware_campaign_use",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "kev-edge-to-weakness.ttl": {
+    "description": "decision.shacl KevEntryShape (closed): KevEntry -> Weakness edge; KEV cwes stay strings, never CAUSED_BY (ADR-0003)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:kev-1",
+        "path": "core#caused_by",
+        "constraint": "sh:ClosedConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "kev-duplicate-entry.ttl": {
+    "description": "decision.shacl: second KevEntry for the same CVE - one per CVE (SPARQL on both) and HAS_KEV_ENTRY maxCount 1 on the Vulnerability",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:cve-1",
+        "path": "kev#has_kev_entry",
+        "constraint": "sh:MaxCountConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:kev-1",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:kev-dup",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "kev-incoming-from-weakness.ttl": {
+    "description": "decision.shacl KevEntryAdherenceShape: HAS_KEV_ENTRY from a Weakness (only a Vulnerability may adhere a decision node)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:kev-1",
+        "path": "kev#has_kev_entry",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "epss-score-out-of-range.ttl": {
+    "description": "decision.shacl EpssScoreShape: score above 1",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:epss-2",
+        "path": "epss#score",
+        "constraint": "sh:MaxInclusiveConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "epss-duplicate-date.ttl": {
+    "description": "decision.shacl EpssScoreShape: second EpssScore for the same CVE and score date - never overwritten, one per date (both nodes reported)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:epss-1",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:epss-dup",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "epss-cve-mismatch.ttl": {
+    "description": "decision.shacl EpssScoreShape: EpssScore adhered to a Vulnerability whose cveId differs from the score's cve",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:epss-1",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "epss-incoming-from-technique.ttl": {
+    "description": "decision.shacl EpssScoreAdherenceShape: Technique -[MITIGATED_BY]-> EpssScore (no edge from the chain into a decision node)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:epss-1",
+        "path": "core#mitigated_by",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "ssvc-exploitation-vocab.ttl": {
+    "description": "decision.shacl SsvcDecisionShape: exploitation outside {none, poc, active}",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:ssvc-2",
+        "path": "ssvc#exploitation",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "ssvc-version-unsupported.ttl": {
+    "description": "decision.shacl SsvcDecisionShape: SSVC version other than 2.0.3 (the only version NVD publishes under ssvcV203)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:ssvc-2",
+        "path": "ssvc#version",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "ssvc-source-role-cna.ttl": {
+    "description": "decision.shacl SsvcDecisionShape: CNA-role SSVC entry loaded as a decision - v1.0 admits declared ADPs only (sourceRole adp)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:ssvc-2",
+        "path": "ssvc#source_role",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "ssvc-edge-to-technique.ttl": {
+    "description": "decision.shacl SsvcDecisionShape (closed): SsvcDecision -> Technique edge (no shortcut from a decision node into the chain)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:ssvc-1",
+        "path": "core#implemented_as",
+        "constraint": "sh:ClosedConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "ssvc-duplicate-timestamp.ttl": {
+    "description": "decision.shacl SsvcDecisionShape: second SsvcDecision for the same CVE and ADP timestamp (both nodes reported)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:ssvc-1",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:ssvc-dup",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "ssvc-incoming-from-weakness.ttl": {
+    "description": "decision.shacl SsvcDecisionAdherenceShape + SH-CORE-04: Weakness -[DEMONSTRATED_BY]-> SsvcDecision",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:cwe-79",
+        "path": "core#exploited_by",
+        "constraint": "sh:ClassConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:ssvc-1",
+        "path": "core#exploited_by",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "vuln-has-epss-wrong-class.ttl": {
+    "description": "decision.shacl VulnerabilityDecisionEdgesShape: HAS_EPSS targeting a KevEntry (sh:class) - the KevEntry also reports the foreign incoming edge",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:cve-1",
+        "path": "epss#has_epss",
+        "constraint": "sh:ClassConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:kev-1",
+        "path": "epss#has_epss",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-tactic-id-pattern.ttl": {
+    "description": "atlas.shacl AtlasTacticShape: ATT&CK tactic id (TA0043) on an AtlasTactic instead of AML.TA#### (Hard Rule 5)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-ta-bad",
+        "path": "atlas#atlasId",
+        "constraint": "sh:PatternConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-technique-subtechnique-id.ttl": {
+    "description": "atlas.shacl AtlasTechniqueShape: sub-technique id AML.T####.### on an AtlasTechnique",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-neg",
+        "path": "atlas#atlasId",
+        "constraint": "sh:PatternConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-maturity-vocab.ttl": {
+    "description": "atlas.shacl AtlasTechniqueShape: maturity outside Feasible | Demonstrated | Realized",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-neg",
+        "path": "atlas#maturity",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-achieves-attack-tactic.ttl": {
+    "description": "atlas.shacl AtlasTechniqueShape: ATLAS ACHIEVES to an ATT&CK Tactic (ACHIEVES reaches AtlasTactic only)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-t0091",
+        "path": "atlas#achieves",
+        "constraint": "sh:ClassConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-technique-to-d3fend.ttl": {
+    "description": "atlas.shacl AtlasTechniqueShape (closed): ATLAS -> D3FEND MITIGATED_BY; ATLAS is not a chain hop (ADR-0004 D3)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-t0091",
+        "path": "core#mitigated_by",
+        "constraint": "sh:ClosedConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "capec-implements-atlas.ttl": {
+    "description": "atlas.shacl AtlasBoundaryShape + SH-CORE-05: CAPEC IMPLEMENTS an AtlasTechnique; no CAPEC -> ATLAS edge (ADR-0004 D3)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-t0091",
+        "path": "core#implemented_as",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:capec-63",
+        "path": "core#implemented_as",
+        "constraint": "sh:ClassConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "attack-subtechnique-of-atlas.ttl": {
+    "description": "atlas.shacl AtlasBoundaryShape + attck/core SUBTECHNIQUE_OF shapes: ATT&CK SubTechnique made SUBTECHNIQUE_OF an AtlasTechnique",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-t0091",
+        "path": "attack#subtechnique_of",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:aml-t0091",
+        "path": "core#subtechnique_of",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:t1059-001",
+        "path": "attack#subtechnique_of",
+        "constraint": "sh:ClassConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:t1059-001",
+        "path": "attack#subtechnique_of",
+        "constraint": "sh:ClassConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:t1059-001",
+        "path": "attack#subtechnique_of",
+        "constraint": "sh:MaxCountConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:t1059-001",
+        "path": "attack#subtechnique_of",
+        "constraint": "sh:MaxCountConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:t1059-001",
+        "path": "attack#subtechnique_of",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "attack-specializes-atlas.ttl": {
+    "description": "atlas.shacl AtlasBoundaryShape: ATT&CK SubTechnique made to SPECIALIZE an AtlasTechnique (SPECIALIZES is accepted only from an ATLAS node)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-t0091",
+        "path": "atlas#specializes",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-subtechnique-without-specializes.ttl": {
+    "description": "atlas.shacl AtlasSubTechniqueShape: sub-technique without SPECIALIZES parent (source: exactly one specializes)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-neg",
+        "path": "atlas#specializes",
+        "constraint": "sh:MinCountConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-subtechnique-prefix-mismatch.ttl": {
+    "description": "atlas.shacl AtlasSubTechniqueShape (SPARQL): parent atlasId is not the sub-technique id prefix",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-neg",
+        "path": "atlas#specializes",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-subtechnique-tactic-not-on-parent.ttl": {
+    "description": "atlas.shacl AtlasSubTechniqueTacticSubsetShape (Warning): sub-technique ACHIEVES a tactic its parent does not",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-t0091-000",
+        "path": "atlas#achieves",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Warning"
+      }
+    ]
+  },
+  "atlas-mitigation-category-vocab.ttl": {
+    "description": "atlas.shacl AtlasMitigationShape: category outside Policy | Technical - AI | Technical - Cyber",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-m-neg",
+        "path": "atlas#categories",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-mitigates-attack-technique.ttl": {
+    "description": "atlas.shacl AtlasMitigationShape: ATLAS MITIGATES an ATT&CK Technique (ATLAS mitigations reach ATLAS techniques only)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-m0019",
+        "path": "atlas#mitigates",
+        "constraint": "sh:OrConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-adapted-from-without-provenance.ttl": {
+    "description": "atlas.shacl AdaptedFromProvenanceShape: ADAPTED_FROM edge without attack-reference provenance statement",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:aml-neg",
+        "path": "atlas#adapted_from",
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-adapted-from-to-capec.ttl": {
+    "description": "atlas.shacl AtlasTechniqueShape + AdaptedFromStatementShape: ADAPTED_FROM targeting a CAPEC AttackPattern",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:af-neg",
+        "path": "rdf:object",
+        "constraint": "sh:OrConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:aml-neg",
+        "path": "atlas#adapted_from",
+        "constraint": "sh:OrConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-adapted-from-url-mismatch.ttl": {
+    "description": "atlas.shacl AdaptedFromStatementShape (SPARQL): attackReferenceUrl names another technique than attackReferenceId",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:af-neg",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-adapted-from-statement-without-edge.ttl": {
+    "description": "atlas.shacl AdaptedFromStatementShape (SPARQL): provenance statement for a missing ADAPTED_FROM edge",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:af-neg",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "atlas-adapted-from-remapped-target.ttl": {
+    "description": "atlas.shacl AdaptedFromReferenceAgreementShape (Warning): target attackId differs from attack-reference.id (revoked-by remap)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:af-neg",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Warning"
+      }
+    ]
   }
 }
