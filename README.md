@@ -50,6 +50,12 @@ per hop.
 
 **v1.2.1** (2026-09-27; tag `v1.2.1`) — ATLAS-native edge names: `ACHIEVES` / `SPECIALIZES` replace the label-scoped `PART_OF` / `SUBTECHNIQUE_OF` (ADR-0004 open question 1); `atlas-ontology-v1.1.owl` supersedes the sealed v1.0, `shapes/atlas.shacl.ttl` v1.1. **v1.2.0** (2026-09-27; tag `v1.2.0`) — decision extension: `KevEntry`, `EpssScore`, `SsvcDecision` adhered to `Vulnerability` (ADR-0003, Accepted), `shapes/decision.shacl.ttl`; ATLAS module: `atlas-ontology-v1.0.owl`, `shapes/atlas.shacl.ttl` (ADR-0004, Accepted); `build.shacl.ttl` v1.2, namespace policy v1.2. **v1.1.0** (2026-09-26) — first minor release on top of the frozen v1.0 baseline. It adds versioned modules (CWE enrichment, consequences, CVE applicability, CAUSED_BY provenance, graph labels, ATT&CK–core alignment, build metadata), the validation harness, and the 2026-09-26 graph-quality fixes. See `CHANGELOG.md`. **v1.0.0**: the frozen KGCS v1.0 baseline, migrated verbatim from the seed repo (OWL byte-identical).
 
+### Open decisions (2026-12-21)
+
+- **Merge** — branch `fix/imports-catalog` (`ontology/catalog-v001.xml`, `tests/test_imports.py`; CHANGELOG `[Unreleased]`) goes to `devel` by pull request.
+- **Release** — the catalog changes no semantics: tag it as **v1.2.2**, or ship it with the next minor release.
+- **OWL 2 DL** — with imports resolving, ROBOT `validate-profile` reports 37 violations from nine defects, all in sealed files (`ariadna-org/docs/owl-dl-profile-2026-12-21.md`). Either successor modules in a **v1.3.0** (which needs a choice, OWL or SHACL, for the four malformed cardinality rules in `engage` and `shield`), or the defects documented as known issues in the ontology paper and fixed later.
+
 ## Validation
 
 ```bash
