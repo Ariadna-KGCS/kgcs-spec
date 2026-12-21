@@ -4,6 +4,13 @@ All notable changes to the KGCS standard. Consumers (`kgcs-pipeline`, `kgcs-serv
 
 ## [Unreleased]
 
+### Added — catalog for `owl:imports` (no semantic change)
+
+- **The imports did not resolve.** Every module imports a namespace IRI (`…/core#`, `…/attack#`, `…/capec#`, `…/car#`, `…/cve#`, `…/cwe#`, `…/d3fend#`, `…/engage#`, `…/shield#`), while the modules declare other ontology IRIs (`…/core#CoreOntology`, `…/attack#AttackOntology`, …). OWL tools resolve an import by ontology IRI or by dereferencing it, so none of the nine targets loaded: `robot merge --input standards/cve-applicability-v1.0.owl` stopped at *Could not load imported ontology `…/core#`*. `tests/test_parse.py` could not see it, because parsing a file does not follow imports.
+- **New `ontology/catalog-v001.xml`** (OASIS XML catalog) maps each of the nine import targets to the local module that declares the namespace (`cve#` → `cve-ontology-v1.0.owl`, `cwe#` → `cwe-ontology-v1.0.owl`, …). No `*-vX.Y.owl` file changes (Hard Rule 1). With the catalog, `robot merge --catalog ontology/catalog-v001.xml --input <module>` loads all 23 files (ROBOT 1.9.8).
+- **New `tests/test_imports.py`** (33 tests on this branch): every import target has exactly one catalog entry and every entry is used; every entry points to an existing file under `ontology/` whose single `owl:Ontology` header is in the imported namespace; for every module the transitive import closure resolves to local files. Harness: 188 tests on a clean checkout of this branch.
+- **Known, not fixed here.** With imports resolving, ROBOT `validate-profile --profile DL` shows the ontology is **not in OWL 2 DL**: 37 violations from nine defects, all in sealed files (`ariadna-org/docs/owl-dl-profile-2026-12-21.md`). Among them, four cardinality rules in `engage-ontology-v1.0.owl` and `shield-ontology-v1.0.owl` are malformed and carry no OWL meaning, and `car`, `d3fend`, `engage` and `shield` use `attack:Technique` / `attack:Tactic` without importing `…/attack#`. Fixes need successor modules; not decided. Protégé looks for a catalog next to the opened file and was not tested with this layout.
+
 ### Proposed — ADR-0005, *Two graphs: KGCS and the local graph* (status **Proposed**, amended 2026-11-18)
 
 - **ADR-0005** (`docs/adr/ADR-0005-local-graph.md`, commit `aad6fbe`) records where organisation-specific security state lives, how it references KGCS by key, and what is never written into KGCS at run time (D1–D6). It is **Proposed, not Accepted**: acceptance is pending a planned ADR on edge classes (ADR-0008, not yet written) and HC review of the amended wording. No ontology, shape, contract or fixture changes; no spec release.
