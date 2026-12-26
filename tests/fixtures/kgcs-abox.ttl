@@ -51,6 +51,8 @@ fx:pc-1 a kgcs:PlatformConfiguration ;
 
 fx:cve-1 a kgcs:Vulnerability ;
     cve:cveId "CVE-2024-0001" ;
+    cve:vulnStatus "Analyzed" ;
+    cve:description "Fixture description." ;
     cve:published "2024-01-15T10:00:00Z"^^xsd:dateTime ;
     cve:lastModified "2024-02-01T09:30:00Z"^^xsd:dateTime ;
     cve:source "nvd@nist.gov" ;

@@ -8,6 +8,8 @@
 # closed vocabulary {nvd, cna, adp}. Lists are aligned and of equal length.
 fx:cve-3 a kgcs:Vulnerability ;
     cve:cveId "CVE-2024-0003" ;
+    cve:vulnStatus "Analyzed" ;
+    cve:description "Fixture description." ;
     cve:published "2024-04-01T08:00:00Z"^^xsd:dateTime ;
     cve:source "psirt@vendor.example" ;
     kgcs:caused_by fx:cwe-79 .

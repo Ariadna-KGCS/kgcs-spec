@@ -1,0 +1,12 @@
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix kgcs:   <http://www.motherhacker.me/kgcs/ontology/core#> .
+@prefix cve:    <http://www.motherhacker.me/kgcs/ontology/cve#> .
+@prefix fx:     <urn:kgcs:fixture:> .
+
+# cve.shacl v1.3 VulnerabilityShape: Vulnerability without the English NVD
+# description.
+fx:cve-9 a kgcs:Vulnerability ;
+    cve:cveId "CVE-2024-0009" ;
+    cve:vulnStatus "Analyzed" ;
+    cve:published "2024-05-01T08:00:00Z"^^xsd:dateTime ;
+    cve:source "nvd@nist.gov" .

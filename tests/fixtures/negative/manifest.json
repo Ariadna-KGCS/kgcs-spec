@@ -735,5 +735,27 @@
         "severity": "sh:Warning"
       }
     ]
+  },
+  "vuln-status-unknown.ttl": {
+    "description": "cve.shacl v1.3 VulnerabilityShape: vulnStatus outside the closed NVD vocabulary",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:cve-9",
+        "path": "cve#vulnStatus",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "vuln-missing-description.ttl": {
+    "description": "cve.shacl v1.3 VulnerabilityShape: Vulnerability without description",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:cve-9",
+        "path": "cve#description",
+        "constraint": "sh:MinCountConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
   }
 }
