@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  OASIS XML catalog for the kgcs-spec ontology modules.
+
+  Every owl:imports target used by a module is mapped to the local file that
+  declares that namespace. The import targets are namespace IRIs
+  (for example .../core#), not the ontology IRIs the modules declare
+  (for example .../core#CoreOntology), so without this catalog OWL tools
+  (OWL API, Protege, ROBOT) try to dereference them on the web and fail.
+  The frozen *-vX.Y.owl files are not edited; this catalog is additive.
+
+  Paths are relative to this file. tests/test_imports.py checks that every
+  import in ontology/ has exactly one entry here and that each entry points
+  to an existing module declaring that namespace.
+  Usage: robot merge -catalog ontology/catalog-v001.xml -input <module>.owl
+-->
+<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+    <uri name="http://www.motherhacker.me/kgcs/ontology/core#" uri="core/core-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/attack#" uri="standards/attck-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/capec#" uri="standards/capec-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/car#" uri="standards/car-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/cve#" uri="standards/cve-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/cwe#" uri="standards/cwe-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/d3fend#" uri="standards/d3fend-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/engage#" uri="standards/engage-ontology-v1.0.owl"/>
+    <uri name="http://www.motherhacker.me/kgcs/ontology/shield#" uri="standards/shield-ontology-v1.0.owl"/>
+</catalog>
