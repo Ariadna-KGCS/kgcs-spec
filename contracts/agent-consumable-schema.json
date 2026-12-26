@@ -116,6 +116,78 @@
       "type": "array",
       "description": "Present (and non-empty) when status is 'error'. Contains human-readable error messages.",
       "items": { "type": "string" }
+    },
+    "trace": {
+      "type": "object",
+      "required": ["build", "templates"],
+      "additionalProperties": false,
+      "description": "How the answer was obtained: which graph build answered, which read-only query templates ran with which parameters, and which relationships (hops) were walked. Optional.",
+      "properties": {
+        "build": {
+          "type": "object",
+          "required": ["specVersion", "buildTimestamp"],
+          "additionalProperties": false,
+          "description": "Values of the BuildMetadata node of the graph that answered (shapes/build.shacl.ttl).",
+          "properties": {
+            "specVersion": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "description": "kgcs-spec release the loader was pinned to, MAJOR.MINOR.PATCH."
+            },
+            "buildTimestamp": {
+              "type": "string",
+              "description": "Completion instant of the full load, xsd:dateTime lexical form; the time zone may be absent."
+            },
+            "pipelineCommit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$",
+              "description": "Git commit hash of the kgcs-pipeline that performed the load."
+            },
+            "sourceSnapshots": {
+              "type": "array",
+              "description": "One '<SOURCE>=<snapshot>' value per loaded source, e.g. 'CWE=4.20', at most one per SOURCE.",
+              "items": {
+                "type": "string",
+                "pattern": "^(CPE|CVE|CVSS|CWE|CAPEC|ATTCK|D3FEND|CAR|SHIELD|ENGAGE|KEV|EPSS|ATLAS)=.+$"
+              }
+            }
+          }
+        },
+        "templates": {
+          "type": "array",
+          "description": "Read-only query templates that ran to produce this response.",
+          "items": {
+            "type": "object",
+            "required": ["id", "version", "parameters"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "Template identifier." },
+              "version": { "type": "string", "description": "Template version." },
+              "parameters": { "type": "object", "description": "Parameters the template ran with, by parameter name." }
+            }
+          }
+        },
+        "hops": {
+          "type": "array",
+          "description": "Relationships walked to build the answer. The list may be truncated: see hops_total.",
+          "items": {
+            "type": "object",
+            "required": ["type", "from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string", "description": "Graph relationship type, e.g. 'CAUSED_BY'." },
+              "from": { "type": "string", "description": "Node key of the relationship's start node: CVE id, CWE id, CAPEC id, ATT&CK id and so on." },
+              "to": { "type": "string", "description": "Node key of the relationship's end node." },
+              "properties": { "type": "object", "description": "Provenance properties of the relationship, as held in the graph." }
+            }
+          }
+        },
+        "hops_total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of hops before any truncation. hops_total greater than the length of hops means the list was cut."
+        }
+      }
     }
   },
   "if": {

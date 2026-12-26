@@ -261,3 +261,49 @@ def test_request_rejects_payload(intent, payload):
 def test_request_rejects_constraints(constraints):
     assert errors("request-schema.json",
                   req("vuln_lookup", {"cveId": "CVE-2021-44228"}, constraints=constraints))
+
+def envelope(**extra):
+    return {"version": "1.0", "correlation_id": "550e8400-e29b-41d4-a716-446655440000",
+            "status": "empty", "data": {}, "provenance": [],
+            "confidence": {"value": 0, "basis": "NO_MATCH"}, **extra}
+
+TRACE = {"build": {"specVersion": "1.2.1", "buildTimestamp": "2026-11-27T00:00:00Z"},
+         "templates": [{"id": "T_OFF_01", "version": "2", "parameters": {"cweIds": ["CWE-20"]}}],
+         "hops": [{"type": "CAUSED_BY", "from": "CVE-2021-44228", "to": "CWE-20"}], "hops_total": 1}
+
+def test_envelope_with_and_without_trace():
+    assert errors("agent-consumable-schema.json", envelope()) == []
+    assert errors("agent-consumable-schema.json", envelope(trace=TRACE)) == []
+    assert errors("agent-consumable-schema.json", envelope(trace={"templates": []}))
+
+# Every optional field of the trace, with values a conforming graph can hold.
+BUILD_FULL = {"specVersion": "1.3.0", "buildTimestamp": "2026-11-27T00:00:00.123456789",
+              "pipelineCommit": "0a1b2c3",
+              "sourceSnapshots": [f"{s}=x" for s in ("CPE", "CVE", "CVSS", "CWE", "CAPEC",
+                                  "D3FEND", "CAR", "SHIELD", "ENGAGE")] + [
+                  "ATTCK=download:2026-09-06;modified-max:2026-08-04", "KEV=2026.09.25",
+                  "EPSS=2026-09-27;model:v2026.06.15", "ATLAS=2026.09"]}
+HOP = {"type": "CAUSED_BY", "from": "CVE-2021-44228", "to": "CWE-20",
+       "properties": {"sources": ["nvd@nist.gov"], "sourceRoles": ["nvd"], "types": ["Primary"]}}
+TRACE_FULL = dict(TRACE, build=BUILD_FULL, hops=[HOP], hops_total=500)
+
+def test_envelope_accepts_every_optional_trace_field():
+    assert errors("agent-consumable-schema.json", envelope(trace=TRACE_FULL)) == []
+
+TEMPLATE = TRACE["templates"][0]
+
+@pytest.mark.parametrize("change", [
+    {"score": 1}, {"hops_total": -1}, {"build": dict(BUILD_FULL, score=1)},
+    {"build": {"specVersion": "1.3.0"}}, {"build": dict(BUILD_FULL, specVersion="1.3")},
+    {"build": dict(BUILD_FULL, pipelineCommit="0A1B2C3")},
+    {"build": dict(BUILD_FULL, sourceSnapshots=["NVD=x"])},
+    {"templates": [dict(TEMPLATE, cypher="x")]},
+    {"templates": [{"id": "T_OFF_01", "version": "2"}]},
+    {"templates": [dict(TEMPLATE, parameters=[])]},
+    {"hops": [dict(HOP, score=1)]}, {"hops": [{"type": "CAUSED_BY", "from": "CVE-2021-44228"}]},
+    {"hops": [dict(HOP, properties=[])]}],
+    ids=["trace-key", "hops-total", "build-key", "build-timestamp", "spec-version", "commit",
+         "snapshot-source", "template-key", "template-parameters", "parameters-type",
+         "hop-key", "hop-to", "properties-type"])
+def test_trace_rejects(change):
+    assert errors("agent-consumable-schema.json", envelope(trace=dict(TRACE_FULL, **change)))
