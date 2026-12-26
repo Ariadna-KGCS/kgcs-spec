@@ -1,0 +1,210 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kgcs.motherhacker.me/schema/atlas-response.json",
+  "title": "KGCS ATLAS Response Data",
+  "description": "Schema for the 'data' field in ATLAS responses: MITRE ATLAS techniques and sub-techniques with their tactics, mitigations and declared adaptation from ATT&CK (ADR-0004). ATLAS is a parallel matrix beside ATT&CK: never a hop of the causal chain. Placed inside the canonical response envelope (agent-consumable-schema.json).",
+  "type": "object",
+  "required": ["techniques"],
+  "additionalProperties": false,
+  "properties": {
+    "techniques": {
+      "type": "array",
+      "description": "ATLAS techniques and sub-techniques matching the query. Empty when nothing matches.",
+      "items": {
+        "type": "object",
+        "required": ["atlas_id", "name", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "atlas_id": {
+            "type": "string",
+            "pattern": "^AML\\.T\\d{4}(\\.\\d{3})?$",
+            "description": "ATLAS technique or sub-technique identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "ATLAS name, verbatim."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["technique", "subtechnique"],
+            "description": "'technique' for an AtlasTechnique node, 'subtechnique' for an AtlasSubTechnique node."
+          },
+          "description": {
+            "type": "string",
+            "description": "ATLAS description, verbatim Markdown."
+          },
+          "maturity": {
+            "type": "string",
+            "enum": ["Feasible", "Demonstrated", "Realized"],
+            "description": "ATLAS maturity, verbatim."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["Enterprise", "Predictive AI", "Generative AI", "Agentic AI"]
+            },
+            "description": "ATLAS platforms, verbatim."
+          },
+          "parent_id": {
+            "type": "string",
+            "pattern": "^AML\\.T\\d{4}$",
+            "description": "Parent technique of a sub-technique (SPECIALIZES)."
+          },
+          "subtechnique_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^AML\\.T\\d{4}\\.\\d{3}$" },
+            "description": "Sub-techniques of a technique (SPECIALIZES, reverse direction)."
+          },
+          "tactics": {
+            "type": "array",
+            "description": "ATLAS tactics the technique achieves (ACHIEVES). Not ATT&CK tactics.",
+            "items": {
+              "type": "object",
+              "required": ["atlas_id"],
+              "additionalProperties": false,
+              "properties": {
+                "atlas_id": {
+                  "type": "string",
+                  "pattern": "^AML\\.TA\\d{4}$",
+                  "description": "ATLAS tactic identifier."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "ATLAS name, verbatim."
+                }
+              }
+            }
+          },
+          "mitigations": {
+            "type": "array",
+            "description": "ATLAS mitigations of the technique (MITIGATES). Not D3FEND techniques.",
+            "items": {
+              "type": "object",
+              "required": ["atlas_id"],
+              "additionalProperties": false,
+              "properties": {
+                "atlas_id": {
+                  "type": "string",
+                  "pattern": "^AML\\.M\\d{4}$",
+                  "description": "ATLAS mitigation identifier."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "ATLAS name, verbatim."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "ATLAS description, verbatim Markdown."
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["Policy", "Technical - AI", "Technical - Cyber"]
+                  },
+                  "description": "ATLAS mitigation categories, verbatim."
+                },
+                "lifecycle_phases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Business and Data Understanding",
+                      "Data Preparation",
+                      "AI Model Engineering",
+                      "AI Model Evaluation",
+                      "Deployment",
+                      "Monitoring and Maintenance"
+                    ]
+                  },
+                  "description": "ATLAS lifecycle phases of the mitigation, verbatim (lifecyclePhases)."
+                }
+              }
+            }
+          },
+          "adapted_from": {
+            "type": "object",
+            "description": "ATT&CK technique or sub-technique this ATLAS object declares it is adapted from (ADAPTED_FROM). Absent when ATLAS declares none. A cross-reference, not an equivalence and not a hop of the causal chain.",
+            "required": ["attack_id", "source_field"],
+            "additionalProperties": false,
+            "properties": {
+              "attack_id": {
+                "type": "string",
+                "pattern": "^T\\d{4}(\\.\\d{3})?$",
+                "description": "ATT&CK id of the technique or sub-technique the ADAPTED_FROM edge points to. It differs from the id in attack_reference_url only when a revoked target was remapped."
+              },
+              "source_field": {
+                "type": "string",
+                "enum": ["attack-reference"],
+                "description": "ATLAS field that declares the adaptation (sourceField of the ADAPTED_FROM edge)."
+              },
+              "attack_reference_url": {
+                "type": "string",
+                "pattern": "^https://attack\\.mitre\\.org/techniques/T\\d{4}(/\\d{3})?/?$",
+                "description": "attack-reference.url, verbatim (trailing slash not guaranteed)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "truncation": {
+      "type": "array",
+      "description": "One note per list that was cut. Absent when nothing was cut.",
+      "items": { "$ref": "#/definitions/truncationNote" }
+    }
+  },
+  "definitions": {
+    "truncationNote": {
+      "type": "object",
+      "description": "States that a list in the response was cut.",
+      "required": ["field", "total", "returned"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "Name of the list that was cut."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items before the cut."
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items returned."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "techniques": [
+        {
+          "atlas_id": "AML.T0091",
+          "name": "Use Alternate Authentication Material",
+          "kind": "technique",
+          "maturity": "Realized",
+          "platforms": ["Enterprise"],
+          "subtechnique_ids": ["AML.T0091.000"],
+          "tactics": [{ "atlas_id": "AML.TA0015", "name": "Lateral Movement" }],
+          "mitigations": [
+            {
+              "atlas_id": "AML.M0019",
+              "name": "Control Access to AI Models and Data in Production",
+              "categories": ["Policy"],
+              "lifecycle_phases": ["Deployment", "Monitoring and Maintenance"]
+            }
+          ],
+          "adapted_from": {
+            "attack_id": "T1550",
+            "source_field": "attack-reference",
+            "attack_reference_url": "https://attack.mitre.org/techniques/T1550/"
+          }
+        }
+      ]
+    }
+  ]
+}

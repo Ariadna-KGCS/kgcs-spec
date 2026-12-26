@@ -140,3 +140,65 @@ def test_offensive_new_objects_stay_closed(bad):
     ids=["unknown-key", "no-technique-id"])
 def test_coverage_entry_stays_closed(entry):
     assert errors("defensive-response.json", dict(DEF_OLD, coverage=[entry]))
+
+def test_full_chain_parts_validate_against_their_own_contracts():
+    example = load("full-chain-response.json")["examples"][0]
+    assert errors("full-chain-response.json", example) == []
+    for part in ("systems", "offensive", "defensive"):
+        assert errors(f"{part}-response.json", example[part]) == []
+
+def test_full_chain_without_defence_is_valid():
+    assert errors("full-chain-response.json", {"systems": OLD, "offensive": OFF_NEW}) == []
+
+@pytest.mark.parametrize("bad", [
+    {"offensive": OFF_NEW}, {"systems": OLD, "atlas": {}}, {"systems": OLD, "defensive": []}],
+    ids=["no-systems", "unknown-part", "part-not-object"])
+def test_full_chain_stays_closed(bad):
+    assert errors("full-chain-response.json", bad)
+
+def test_atlas_technique():
+    ok = {"techniques": [{"atlas_id": "AML.T0001", "name": "x", "kind": "technique",
+          "adapted_from": {"attack_id": "T1595", "source_field": "attack-reference"}}]}
+    assert errors("atlas-response.json", ok) == []
+    assert errors("atlas-response.json", {"techniques": [{"atlas_id": "T1595", "name": "x", "kind": "technique"}]})
+
+# Every optional field, with every value of the ATLAS vocabularies (shapes/atlas.shacl.ttl).
+ATLAS_TECHNIQUE = {"atlas_id": "AML.T0091.001", "name": "x", "kind": "subtechnique"}
+ATLAS_TACTIC = {"atlas_id": "AML.TA0015", "name": "x"}
+ATLAS_MITIGATION = {"atlas_id": "AML.M0019", "name": "x", "description": "x",
+    "categories": ["Policy", "Technical - AI", "Technical - Cyber"],
+    "lifecycle_phases": ["Business and Data Understanding", "Data Preparation",
+                         "AI Model Engineering", "AI Model Evaluation", "Deployment",
+                         "Monitoring and Maintenance"]}
+ADAPTED_FROM = {"attack_id": "T1550.004", "source_field": "attack-reference",
+                "attack_reference_url": "https://attack.mitre.org/techniques/T1550/004"}
+ATLAS_FULL = {"truncation": TRUNCATION, "techniques": [
+    dict(ATLAS_TECHNIQUE, description="x", maturity=m,
+         platforms=["Enterprise", "Predictive AI", "Generative AI", "Agentic AI"],
+         parent_id="AML.T0091", tactics=[ATLAS_TACTIC], mitigations=[ATLAS_MITIGATION],
+         adapted_from=ADAPTED_FROM)
+    for m in ("Feasible", "Demonstrated", "Realized")] + [
+    {"atlas_id": "AML.T0091", "name": "x", "kind": "technique",
+     "subtechnique_ids": ["AML.T0091.000", "AML.T0091.001"],
+     "adapted_from": {"attack_id": "T1550", "source_field": "attack-reference",
+                      "attack_reference_url": "https://attack.mitre.org/techniques/T1550/"}}]}
+
+def test_atlas_accepts_every_optional_field():
+    assert errors("atlas-response.json", ATLAS_FULL) == []
+
+@pytest.mark.parametrize("change", [
+    {"score": 1}, {"kind": "tactic"}, {"maturity": "realized"}, {"platforms": ["Cloud"]},
+    {"parent_id": "AML.T0091.000"}, {"subtechnique_ids": ["AML.T0091"]},
+    {"tactics": [{"atlas_id": "TA0008"}]}, {"tactics": [dict(ATLAS_TACTIC, score=1)]},
+    {"mitigations": [{"atlas_id": "M1017"}]}, {"mitigations": [dict(ATLAS_MITIGATION, score=1)]},
+    {"mitigations": [{"atlas_id": "AML.M0019", "categories": ["Technical"]}]},
+    {"mitigations": [{"atlas_id": "AML.M0019", "lifecycle_phases": ["Operation"]}]},
+    {"adapted_from": {"attack_id": "T1550"}},
+    {"adapted_from": dict(ADAPTED_FROM, score=1)},
+    {"adapted_from": dict(ADAPTED_FROM, attack_reference_url="https://example.org/T1550")}])
+def test_atlas_rejects(change):
+    assert errors("atlas-response.json", {"techniques": [dict(ATLAS_TECHNIQUE, **change)]})
+
+def test_atlas_truncation_note_is_the_shared_definition():
+    assert load("atlas-response.json")["definitions"]["truncationNote"] \
+        == load("systems-response.json")["definitions"]["truncationNote"]

@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kgcs.motherhacker.me/schema/full-chain-response.json",
+  "title": "KGCS Full Chain Response Data",
+  "description": "Schema for the 'data' field in full-chain responses: the parts of the Systems, Offensive and Defensive responses side by side. This schema only states that each part is an object. The consumer must validate each part against its own contract: systems against systems-response.json, offensive against offensive-response.json, defensive against defensive-response.json. Placed inside the canonical response envelope (agent-consumable-schema.json).",
+  "type": "object",
+  "required": ["systems"],
+  "additionalProperties": false,
+  "properties": {
+    "systems": {
+      "type": "object",
+      "description": "Systems part. Validated against systems-response.json."
+    },
+    "offensive": {
+      "type": "object",
+      "description": "Offensive part. Validated against offensive-response.json."
+    },
+    "defensive": {
+      "type": "object",
+      "description": "Defensive part. Validated against defensive-response.json."
+    }
+  },
+  "examples": [
+    {
+      "systems": {
+        "vulnerabilities": [
+          {
+            "cveId": "CVE-2021-44228",
+            "scores": [{ "version": "3.1", "baseScore": 10.0 }],
+            "weaknesses": [{ "cweId": "CWE-917" }]
+          }
+        ]
+      },
+      "offensive": {
+        "techniques": [
+          {
+            "id": "T1059",
+            "name": "Command and Scripting Interpreter",
+            "tactics": ["Execution"],
+            "capec": ["CAPEC-242"]
+          }
+        ],
+        "attack_paths": [
+          {
+            "weakness_id": "CWE-917",
+            "attack_pattern_id": "CAPEC-242",
+            "technique_id": "T1059",
+            "mapping_type": "direct"
+          }
+        ]
+      },
+      "defensive": {
+        "technique_id": "T1059",
+        "mitigations": [],
+        "detections": [],
+        "deceptions": [],
+        "engagements": []
+      }
+    }
+  ]
+}
