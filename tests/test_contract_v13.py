@@ -53,3 +53,84 @@ def test_systems_accepts_every_optional_field():
 def test_systems_stays_closed():
     bad = {"vulnerabilities": [{"cveId": "CVE-2021-44228", "riskScore": 9}]}
     assert errors("systems-response.json", bad)
+
+ADAPT = {"atlas_id": "AML.T0001", "name": "x", "via_technique": "T1595",
+         "source_field": "attack-reference", "mapping_usages": ["Discouraged"]}
+OFF_OLD = {"techniques": [{"id": "T1499"}]}
+OFF_NEW = {"techniques": [], "weaknesses": [{"weakness_id": "CWE-917", "mapping_usage": "Allowed",
+           "reaches": "weakness"}], "atlas_adaptations": [ADAPT]}
+DEF_OLD = {"mitigations": [], "detections": [], "deceptions": [], "engagements": []}
+DEF_NEW = dict(DEF_OLD, mitigations=[{"d3fendId": "D3-PA", "via_subtechnique": "T1027.001",
+               "citation": "unknown"}], coverage=[dict(DEF_OLD, technique_id="T1027")],
+               atlas_adaptations=[ADAPT])
+
+@pytest.mark.parametrize("name,instance", [
+    ("offensive-response.json", OFF_OLD), ("offensive-response.json", OFF_NEW),
+    ("defensive-response.json", DEF_OLD), ("defensive-response.json", DEF_NEW)])
+def test_attack_and_defence_accept(name, instance):
+    assert errors(name, instance) == []
+
+def test_atlas_is_not_a_path_hop():
+    bad = {"techniques": [], "attack_paths": [{"weakness_id": "CWE-20",
+           "attack_pattern_id": "CAPEC-1", "technique_id": "AML.T0001", "mapping_type": "direct"}]}
+    assert errors("offensive-response.json", bad)
+
+def test_shared_definitions_are_identical():
+    off, dfn, sysd = (load(n) for n in ("offensive-response.json",
+                      "defensive-response.json", "systems-response.json"))
+    assert off["definitions"]["atlasAdaptation"] == dfn["definitions"]["atlasAdaptation"]
+    assert off["definitions"]["truncationNote"] == dfn["definitions"]["truncationNote"] \
+        == sysd["definitions"]["truncationNote"]
+
+# Every optional field of the new objects, with values a conforming graph can hold.
+RULE_IDS = ["declared", "subtechnique_rollup", "revoked_remap", "revoked_remap+subtechnique_rollup",
+            "inherited_from_revoked", "inherited_from_revoked+subtechnique_rollup"]
+USAGES = ["Allowed", "Allowed-with-Review", "Discouraged", "Prohibited"]
+FULL_ADAPTS = [dict(ADAPT, atlas_id="AML.T0091.000", maturity=m, via_technique="T1550",
+                    via_subtechnique="T1550.004", mapping_usages=USAGES)
+               for m in ("Feasible", "Demonstrated", "Realized")]
+TRUNCATION = [{"field": "x", "total": 9, "returned": 1}]
+OFF_FULL = {"techniques": [],
+    "attack_paths": [{"weakness_id": "CWE-917", "attack_pattern_id": "CAPEC-242",
+                      "technique_id": "T1059", "mapping_type": "direct",
+                      "mapping_usage": "Prohibited", "cited_attack_ids": ["T1059.001"] * 6,
+                      "rule_ids": RULE_IDS}],
+    "weaknesses": [{"weakness_id": "CWE-917", "mapping_usage": u, "reaches": r,
+                    "attack_pattern_ids": ["CAPEC-242"]}
+                   for u, r in zip(USAGES, ["technique", "attack_pattern", "weakness", "technique"])],
+    "atlas_adaptations": FULL_ADAPTS, "truncation": TRUNCATION}
+
+REF = {"id": "D3-PA", "via_subtechnique": "T1027.001", "citation": "sibling"}
+ROOT_ITEMS = {"mitigations": {"d3fendId": "D3-PA"}, "detections": {"analyticId": "CAR-2020-04-001"},
+              "deceptions": {"techniqueId": "DTE0001"}, "engagements": {"activityId": "EAC0002"}}
+DEF_FULL = dict(
+    {name: [dict(item, via_subtechnique="T1027.001", citation=c)
+            for c in ("cited", "sibling", "unknown")] for name, item in ROOT_ITEMS.items()},
+    coverage=[dict({name: [REF, {"id": "x"}] for name in ROOT_ITEMS}, technique_id="T1027"),
+              {"technique_id": "T1027.001"}],
+    atlas_adaptations=FULL_ADAPTS, truncation=TRUNCATION)
+
+@pytest.mark.parametrize("name,instance", [
+    ("offensive-response.json", OFF_FULL), ("defensive-response.json", DEF_FULL)],
+    ids=["offensive", "defensive"])
+def test_attack_and_defence_accept_every_optional_field(name, instance):
+    assert errors(name, instance) == []
+
+def covered(name, ref):
+    return dict(DEF_OLD, coverage=[{"technique_id": "T1027", name: [ref]}])
+
+@pytest.mark.parametrize("name", ROOT_ITEMS)
+def test_coverage_references(name):
+    assert errors("defensive-response.json", covered(name, REF)) == []
+    assert errors("defensive-response.json", covered(name, dict(REF, name="x")))
+    assert errors("defensive-response.json", covered(name, {"citation": "cited"}))
+
+@pytest.mark.parametrize("bad", [
+    {"weaknesses": [{"weakness_id": "CWE-20", "reaches": "weakness", "score": 1}]},
+    {"weaknesses": [{"weakness_id": "CWE-20"}]},
+    {"atlas_adaptations": [dict(ADAPT, confidence=1)]},
+    {"atlas_adaptations": [{k: v for k, v in ADAPT.items() if k != "source_field"}]},
+    {"truncation": [{"field": "techniques", "total": 9}]}],
+    ids=["weakness-key", "weakness-reaches", "atlas-key", "atlas-source", "truncation"])
+def test_offensive_new_objects_stay_closed(bad):
+    assert errors("offensive-response.json", dict(bad, techniques=[]))

@@ -30,7 +30,9 @@
           "name": {
             "type": "string",
             "description": "D3FEND technique human-readable name."
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         }
       }
     },
@@ -56,7 +58,9 @@
             "type": "string",
             "description": "Coverage level from CAR analytics YAML (e.g., 'Moderate', 'High').",
             "examples": ["Low", "Moderate", "High"]
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         }
       }
     },
@@ -77,7 +81,9 @@
           "name": {
             "type": "string",
             "description": "SHIELD technique name."
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         }
       }
     },
@@ -110,7 +116,9 @@
           "name": {
             "type": "string",
             "description": "Engagement concept name."
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         },
         "anyOf": [
           { "required": ["activityId"] },
@@ -131,6 +139,129 @@
         "has_coverage": {
           "type": "boolean",
           "description": "True when at least one of mitigations, detections, or deceptions is non-empty."
+        }
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "description": "Coverage per technique, for queries over several techniques. Each list holds references to items of the root list of the same name.",
+      "items": {
+        "type": "object",
+        "required": ["technique_id"],
+        "additionalProperties": false,
+        "properties": {
+          "technique_id": {
+            "type": "string",
+            "pattern": "^T\\d{4}(\\.\\d{3})?$",
+            "description": "ATT&CK technique or subtechnique this entry covers."
+          },
+          "mitigations": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } },
+          "detections": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } },
+          "deceptions": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } },
+          "engagements": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } }
+        }
+      }
+    },
+    "atlas_adaptations": {
+      "type": "array",
+      "description": "ATLAS techniques adapted from an ATT&CK technique of this response. A parallel matrix beside ATT&CK: not a hop of the causal chain.",
+      "items": { "$ref": "#/definitions/atlasAdaptation" }
+    },
+    "truncation": {
+      "type": "array",
+      "description": "One note per list that was cut. Absent when nothing was cut.",
+      "items": { "$ref": "#/definitions/truncationNote" }
+    }
+  },
+  "definitions": {
+    "viaSubtechnique": {
+      "type": "string",
+      "pattern": "^T\\d{4}\\.\\d{3}$",
+      "description": "Sub-technique of the covered technique through which the item was reached. Absent when the item is linked to the technique itself."
+    },
+    "citation": {
+      "type": "string",
+      "enum": ["cited", "sibling", "unknown"],
+      "description": "Whether CAPEC cited the sub-technique in via_subtechnique: 'cited' it did; 'sibling' it cited another sub-technique of the same technique; 'unknown' the graph does not tell."
+    },
+    "coverageRef": {
+      "type": "object",
+      "description": "Reference to an item of a root list, qualified for one technique.",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifier of the referenced item: d3fendId, analyticId, the deception's techniqueId, or activityId, approachId or goalId."
+        },
+        "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+        "citation": { "$ref": "#/definitions/citation" }
+      }
+    },
+    "atlasAdaptation": {
+      "type": "object",
+      "description": "An ATLAS technique or sub-technique that declares it is adapted from an ATT&CK technique (ADAPTED_FROM, ADR-0004).",
+      "required": ["atlas_id", "name", "via_technique", "source_field"],
+      "additionalProperties": false,
+      "properties": {
+        "atlas_id": {
+          "type": "string",
+          "pattern": "^AML\\.T\\d{4}(\\.\\d{3})?$",
+          "description": "ATLAS technique or sub-technique identifier."
+        },
+        "name": {
+          "type": "string",
+          "description": "ATLAS name, verbatim."
+        },
+        "maturity": {
+          "type": "string",
+          "enum": ["Feasible", "Demonstrated", "Realized"],
+          "description": "ATLAS maturity, verbatim."
+        },
+        "via_technique": {
+          "type": "string",
+          "pattern": "^T\\d{4}$",
+          "description": "ATT&CK technique through which the adaptation was found."
+        },
+        "via_subtechnique": {
+          "type": "string",
+          "pattern": "^T\\d{4}\\.\\d{3}$",
+          "description": "ATT&CK sub-technique that ATLAS adapts, when it is not the technique itself."
+        },
+        "source_field": {
+          "type": "string",
+          "enum": ["attack-reference"],
+          "description": "ATLAS field that declares the adaptation (sourceField of the ADAPTED_FROM edge)."
+        },
+        "mapping_usages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["Allowed", "Allowed-with-Review", "Discouraged", "Prohibited"]
+          },
+          "description": "CWE mapping guidance values of the weaknesses whose paths reach via_technique."
+        }
+      }
+    },
+    "truncationNote": {
+      "type": "object",
+      "description": "States that a list in the response was cut.",
+      "required": ["field", "total", "returned"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "Name of the list that was cut."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items before the cut."
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items returned."
         }
       }
     }

@@ -101,7 +101,142 @@
             "type": "integer",
             "minimum": 0,
             "description": "Number of CAPEC ChildOf hops from attack_pattern_id to mapped_attack_pattern_id."
+          },
+          "mapping_usage": {
+            "type": "string",
+            "enum": ["Allowed", "Allowed-with-Review", "Discouraged", "Prohibited"],
+            "description": "CWE mapping guidance of weakness_id. It qualifies the path and does not remove it."
+          },
+          "cited_attack_ids": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "ATT&CK ids as CAPEC cites them (citedIds of the IMPLEMENTS edge, ADR-0009), one per declaration. Absent when the graph does not record them."
+          },
+          "rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "declared",
+                "subtechnique_rollup",
+                "revoked_remap",
+                "revoked_remap+subtechnique_rollup",
+                "inherited_from_revoked",
+                "inherited_from_revoked+subtechnique_rollup"
+              ]
+            },
+            "description": "Derivation rules of the IMPLEMENTS edge (ruleIds, ADR-0009), index-aligned with cited_attack_ids."
           }
+        }
+      }
+    },
+    "weaknesses": {
+      "type": "array",
+      "description": "How far the published chain goes from each weakness, so that a chain that ends early is a result and not a gap.",
+      "items": {
+        "type": "object",
+        "required": ["weakness_id", "reaches"],
+        "additionalProperties": false,
+        "properties": {
+          "weakness_id": {
+            "type": "string",
+            "pattern": "^CWE-\\d+$",
+            "description": "CWE identifier."
+          },
+          "mapping_usage": {
+            "type": "string",
+            "enum": ["Allowed", "Allowed-with-Review", "Discouraged", "Prohibited"],
+            "description": "CWE mapping guidance: whether this entry should be used to map vulnerabilities."
+          },
+          "reaches": {
+            "type": "string",
+            "enum": ["technique", "attack_pattern", "weakness"],
+            "description": "Furthest level reached from this weakness: an ATT&CK technique, only a CAPEC attack pattern, or nothing beyond the weakness."
+          },
+          "attack_pattern_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^CAPEC-\\d+$" },
+            "description": "CAPEC attack patterns of this weakness."
+          }
+        }
+      }
+    },
+    "atlas_adaptations": {
+      "type": "array",
+      "description": "ATLAS techniques adapted from an ATT&CK technique of this response. A parallel matrix beside ATT&CK: not a hop of the causal chain and not part of any attack path.",
+      "items": { "$ref": "#/definitions/atlasAdaptation" }
+    },
+    "truncation": {
+      "type": "array",
+      "description": "One note per list that was cut. Absent when nothing was cut.",
+      "items": { "$ref": "#/definitions/truncationNote" }
+    }
+  },
+  "definitions": {
+    "atlasAdaptation": {
+      "type": "object",
+      "description": "An ATLAS technique or sub-technique that declares it is adapted from an ATT&CK technique (ADAPTED_FROM, ADR-0004).",
+      "required": ["atlas_id", "name", "via_technique", "source_field"],
+      "additionalProperties": false,
+      "properties": {
+        "atlas_id": {
+          "type": "string",
+          "pattern": "^AML\\.T\\d{4}(\\.\\d{3})?$",
+          "description": "ATLAS technique or sub-technique identifier."
+        },
+        "name": {
+          "type": "string",
+          "description": "ATLAS name, verbatim."
+        },
+        "maturity": {
+          "type": "string",
+          "enum": ["Feasible", "Demonstrated", "Realized"],
+          "description": "ATLAS maturity, verbatim."
+        },
+        "via_technique": {
+          "type": "string",
+          "pattern": "^T\\d{4}$",
+          "description": "ATT&CK technique through which the adaptation was found."
+        },
+        "via_subtechnique": {
+          "type": "string",
+          "pattern": "^T\\d{4}\\.\\d{3}$",
+          "description": "ATT&CK sub-technique that ATLAS adapts, when it is not the technique itself."
+        },
+        "source_field": {
+          "type": "string",
+          "enum": ["attack-reference"],
+          "description": "ATLAS field that declares the adaptation (sourceField of the ADAPTED_FROM edge)."
+        },
+        "mapping_usages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["Allowed", "Allowed-with-Review", "Discouraged", "Prohibited"]
+          },
+          "description": "CWE mapping guidance values of the weaknesses whose paths reach via_technique."
+        }
+      }
+    },
+    "truncationNote": {
+      "type": "object",
+      "description": "States that a list in the response was cut.",
+      "required": ["field", "total", "returned"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "Name of the list that was cut."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items before the cut."
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items returned."
         }
       }
     }
