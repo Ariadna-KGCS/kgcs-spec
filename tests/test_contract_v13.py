@@ -271,6 +271,27 @@ TRACE = {"build": {"specVersion": "1.2.1", "buildTimestamp": "2026-11-27T00:00:0
          "templates": [{"id": "T_OFF_01", "version": "2", "parameters": {"cweIds": ["CWE-20"]}}],
          "hops": [{"type": "CAUSED_BY", "from": "CVE-2021-44228", "to": "CWE-20"}], "hops_total": 1}
 
+BRIDGE = {"ruleIds": RULE_IDS,
+          "citedIds": ["T1059"] * len(RULE_IDS),
+          "declaredBy": ["CAPEC", "ATTCK", "D3FEND", "CAR", "SHIELD", "ENGAGE"]}
+
+def bridge_errors(instance):
+    definition = load("agent-consumable-schema.json")["definitions"]["BridgeEdgeProperties"]
+    return [e.message for e in Draft7Validator(definition).iter_errors(instance)]
+
+def test_bridge_edge_properties():
+    definition = load("agent-consumable-schema.json")["definitions"]["BridgeEdgeProperties"]
+    assert bridge_errors(BRIDGE) == []
+    assert bridge_errors(definition["examples"][0]) == []
+
+@pytest.mark.parametrize("bad", [
+    dict(BRIDGE, ruleIds=["inferred"]), dict(BRIDGE, declaredBy=["NVD"]),
+    dict(BRIDGE, citedIds=[]), dict(BRIDGE, sources=["x"]),
+    {k: v for k, v in BRIDGE.items() if k != "citedIds"}],
+    ids=["rule-id", "declarer", "empty-list", "unknown-key", "missing-list"])
+def test_bridge_edge_properties_rejects(bad):
+    assert bridge_errors(bad)
+
 def test_envelope_with_and_without_trace():
     assert errors("agent-consumable-schema.json", envelope()) == []
     assert errors("agent-consumable-schema.json", envelope(trace=TRACE)) == []
