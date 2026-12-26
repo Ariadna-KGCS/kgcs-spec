@@ -460,3 +460,24 @@ SELECT ?analytic ?datamodel ?fields WHERE {
 ## Summary
 
 CAR integration into KGCS leverages a three-entity federation model: Detection Analytics link to ATT&CK offensive techniques, Sensors map to cyber observable DataModels, and optional D3FEND mappings enable unification of offensive-defensive-detection alignment. The 100+ CAR analytics, 10 data models, and 7 sensor definitions are ingested via deterministic schema validation, enabling organizations to query "What analytics detect technique X?" and "What defenses support detection of Y?" across the full defensive-offensive spectrum.
+
+## v1.3 — Provenance of `DETECTED_BY`
+
+Every `DETECTED_BY` edge carries `ruleIds`, `citedIds` and `declaredBy`
+(`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned lists, one entry
+per declaration behind the edge. `declaredBy` is `CAR`; `citedIds` is the
+`coverage[].technique` value or the `coverage[].subtechniques[]` entry that
+produced the edge. Rules applied:
+
+| `ruleIds` | When |
+| --- | --- |
+| `declared` | the cited id is a live technique or sub-technique |
+| `revoked_remap` | the cited id is revoked; the edge is on its live successor |
+
+Both fields produce `DETECTED_BY` edges. There is no roll-up: a sub-technique,
+cited in `coverage[].subtechniques[]`, gets the edge on the sub-technique node
+itself.
+
+Revoked targets are remapped, and deprecated or unresolved ones are counted
+(`attck-to-owl-v1.0.md`, "v1.3"). In the reference pipeline up to spec 1.2.1,
+a row of this source that cited a revoked id produced no edge.

@@ -1,4 +1,4 @@
-# KGCS CWE SHACL Shapes v1.2
+# KGCS CWE SHACL Shapes v1.3
 #
 # Validates Weakness and Consequence nodes against the CWE ontology
 # (ontology/standards/cwe-ontology-v1.0.owl), the CWE enrichment
@@ -20,6 +20,12 @@
 # sub-nodes with synthetic deterministic keys, record grouping
 # preserved). CWE vocabularies only — CAPEC consequences are
 # validated in capec.shacl.ttl with their own enums; never merge.
+#
+# Spec v1.3: four values not in that XSD come from the CWE 5.0 catalog:
+# the mapping reasons "Frequently-Resultant" and "Grouping" (14 values) and
+# the impacts "DoS: Prevent Access" and "Undefined Behavior" (27 values).
+# The frozen OWL comments list the shorter vocabularies; this shape is
+# normative.
 
 @prefix sh:    <http://www.w3.org/ns/shacl#> .
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
@@ -116,7 +122,8 @@ cwe:WeaknessShape
         sh:in ( "Abstraction" "Category" "View" "Deprecated"
                 "Potential Deprecation" "Frequent Misuse"
                 "Frequent Misinterpretation" "Multiple Use" "CWE Overlap"
-                "Acceptable-Use" "Potential Major Changes" "Other" ) ;
+                "Acceptable-Use" "Potential Major Changes" "Other"
+                "Frequently-Resultant" "Grouping" ) ;
         sh:message "Weakness.mapping_reasons values must come from the CWE ReasonEnumeration." ;
         sh:severity sh:Violation ;
     ] ;
@@ -220,7 +227,7 @@ cwe:WeaknessShape
 # no agent traversal may pass through a Consequence.
 #
 # Graph label :Consequence is shared with CAPEC (provenance by topology);
-# vocabularies stay source-separated — CWE's 25-value impact enum is
+# vocabularies stay source-separated — CWE's 27-value impact enum is
 # validated here, CAPEC's 10-value enum in capec.shacl.ttl. Never merge.
 # ---------------------------------------------------------------------------
 
@@ -271,8 +278,9 @@ cwe:ConsequenceShape
                 "Alter Execution Logic" "Quality Degradation"
                 "Unexpected State" "Varies by Context"
                 "Increase Analytical Complexity" "Reduce Maintainability"
-                "Reduce Performance" "Reduce Reliability" "Other" ) ;
-        sh:message "Consequence.impacts values must come from the CWE TechnicalImpactEnumeration (25 values, CWE-specific)." ;
+                "Reduce Performance" "Reduce Reliability" "Other"
+                "DoS: Prevent Access" "Undefined Behavior" ) ;
+        sh:message "Consequence.impacts values must come from the CWE TechnicalImpactEnumeration (27 values, CWE-specific)." ;
         sh:severity sh:Violation ;
     ] ;
 

@@ -34,7 +34,7 @@ Covers only the consequence sub-node modeling introduced by
 | --- | --- | --- | --- | --- | --- |
 | — (synthetic) | `cwe:consequence_id` | `capec:consequence_id` | `consequenceId` | 1..1 | `^(CWE\|CAPEC)-\d+-C\d+$` |
 | `Scope` | `cwe:scope` | `capec:scope` (frozen) | `scopes` (array) | 1..N | ScopeEnumeration (9, identical wording in both XSDs) |
-| `Impact` | `cwe:technical_impact` | `capec:technicalImpact` (frozen) | `impacts` (array) | CWE 1..N / **CAPEC 0..N** | TechnicalImpactEnumeration — **CWE 25 values, CAPEC 10 values, never merged** |
+| `Impact` | `cwe:technical_impact` | `capec:technicalImpact` (frozen) | `impacts` (array) | CWE 1..N / **CAPEC 0..N** | TechnicalImpactEnumeration — **CWE 27 values, CAPEC 10 values, never merged** |
 | `Likelihood` | `cwe:consequence_likelihood` | `capec:consequenceLikelihood` (frozen) | `likelihood` | 0..1 | LikelihoodEnumeration (High, Medium, Low, Unknown) |
 | `Note` | `cwe:consequence_note` | `capec:consequence_note` | `note` | 0..1 | StructuredText → flattened |
 | `@Consequence_ID` | — | — | — | — | unpopulated in both real catalogs; not loaded |

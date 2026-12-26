@@ -8,6 +8,8 @@
 # type - the aligned CAUSED_BY lists have unequal length (ADR-0002).
 fx:cve-2 a kgcs:Vulnerability ;
     cve:cveId "CVE-2024-0002" ;
+    cve:vulnStatus "Analyzed" ;
+    cve:description "Fixture description." ;
     cve:published "2024-03-01T08:00:00Z"^^xsd:dateTime ;
     cve:source "secalert@redhat.com" ;
     kgcs:caused_by fx:cwe-79 .

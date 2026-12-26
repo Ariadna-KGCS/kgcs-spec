@@ -1,6 +1,6 @@
 # ADR-0004 — ATLAS module: a parallel matrix beside ATT&CK, bridged only by ADAPTED_FROM
 
-**Status:** Accepted (2026-09-27, HC); amended 2026-09-27 for spec v1.2.1 (open question 1: ATLAS-native edge names)
+**Status:** Accepted (2026-09-27, HC); amended 2026-09-27 for spec v1.2.1 (open question 1: ATLAS-native edge names). The amendment of 2026-12-26 (ATLAS beside chain answers, spec v1.3.0, last section) is Accepted (2026-12-26, HC)
 **Scope:** modelling of MITRE ATLAS (Adversarial Threat Landscape for AI Systems) tactics, techniques, sub-techniques and mitigations in the KGCS graph, and of the one relation ATLAS declares towards ATT&CK
 **Deciders:** Humbert Costas
 **Spec artifacts:** `ontology/standards/atlas-ontology-v1.1.owl` (v1.2.1; supersedes the sealed, deprecated `atlas-ontology-v1.0.owl` of v1.2.0), `shapes/atlas.shacl.ttl` v1.1, `shapes/build.shacl.ttl` v1.2 (`ATLAS` key), `mappings/atlas-to-owl-v1.0.md`, `mappings/mapping-coverage-matrix-v1.2.md`, `docs/namespace-policy-v1.2.md`, `contracts/agent-consumable-schema.md` (invariant 10), `contracts/agent-consumable-schema.json` (`definitions.AtlasTacticProperties`, `AtlasTechniqueProperties`, `AtlasMitigationProperties`, `AdaptedFromEdgeProperties`)
@@ -342,3 +342,44 @@ any item is a CHANGELOG note on a v1.2.x, not a silent edit of this list.
    ATT&CK loader / bundle refresh (proposed), or block Q18 on it?
 
    **Resolved:** `T1656` recorded as a finding for the ATT&CK loader / bundle refresh (session Q18 report); Q18 is not blocked on it.
+
+## Amendment (2026-12-26, HC): ATLAS beside chain answers
+
+**Status of this amendment:** Accepted (2026-12-26, HC). The decision accepted
+on 2026-09-27 stays Accepted.
+For spec v1.3.0, `contracts/agent-consumable-schema.md` already carries the
+amended invariant 10.
+
+### Why
+
+Decision of Humbert Costas (2026-12-26): an answer along the chain may show,
+next to each ATT&CK technique it reaches, the ATLAS techniques that ATLAS
+declares as adapted from it. Invariant 10 as accepted did not allow this: no
+template could reach an `Atlas*` node from a Vulnerability, Weakness or
+AttackPattern.
+
+### What changes
+
+- **Contract invariant 10** gets one exception. An answer may annex, to each
+  ATT&CK technique a path has already reached, the ATLAS techniques that
+  declare `ADAPTED_FROM` it or one of its sub-techniques. The annex is read
+  backwards along that edge, is never counted as a hop or in the confidence,
+  names ATLAS `attack-reference` in `provenance`, and never states that the
+  vulnerability enables the ATLAS technique.
+- **D3** and the *Agents* point of *Consequences* are read with that
+  exception. ATLAS is still not a continuation of a CVE path: the annex sits
+  beside the path.
+- **Response contracts:** the annex is the optional `atlas_adaptations` list of
+  `offensive-response.json` and `defensive-response.json` (in a full-chain
+  response, inside those parts).
+
+### What does not change
+
+- **No edge.** No new relationship type. `ADAPTED_FROM` keeps its direction
+  and has no inverse: ATT&CK nodes gain no outgoing edge. The annex is only a
+  direction of reading.
+- **No shape.** No ontology or SHACL change for this amendment; the closed
+  shapes and the boundary guard of D3 stay as they are, with no CAPEC → ATLAS
+  and no ATLAS → defences.
+- **No hop.** The causal chain (Hard Rule 2) is unchanged, and alternative A2
+  stays rejected.

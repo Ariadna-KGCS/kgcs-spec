@@ -1,0 +1,14 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix kgcs:   <http://www.motherhacker.me/kgcs/ontology/core#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
+@prefix fx:     <urn:kgcs:fixture:> .
+
+# derivation.shacl BridgeStatementShape: a declaringSources member outside the
+# closed vocabulary. Lists are aligned and of equal length.
+fx:br-neg-declarer a derivation:BridgeStatement ;
+    rdf:subject fx:t1059 ;
+    rdf:predicate kgcs:countered_by ;
+    rdf:object fx:dte0001 ;
+    derivation:ruleIds ( "declared" ) ;
+    derivation:citedIds ( "T1059" ) ;
+    derivation:declaringSources ( "SIGMA" ) .

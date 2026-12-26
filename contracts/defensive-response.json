@@ -15,7 +15,7 @@
     },
     "mitigations": {
       "type": "array",
-      "description": "D3FEND defensive techniques that mitigate the queried ATT&CK technique (MITIGATED_BY edges).",
+      "description": "D3FEND defensive techniques that mitigate the queried ATT&CK technique (MITIGATED_BY edges). One item per d3fendId, however many routes reach it.",
       "items": {
         "type": "object",
         "required": ["d3fendId"],
@@ -30,13 +30,15 @@
           "name": {
             "type": "string",
             "description": "D3FEND technique human-readable name."
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         }
       }
     },
     "detections": {
       "type": "array",
-      "description": "MITRE CAR analytics that detect the queried ATT&CK technique (DETECTED_BY edges).",
+      "description": "MITRE CAR analytics that detect the queried ATT&CK technique (DETECTED_BY edges). One item per analyticId, however many routes reach it.",
       "items": {
         "type": "object",
         "required": ["analyticId"],
@@ -54,15 +56,17 @@
           },
           "coverageLevel": {
             "type": "string",
-            "description": "Coverage level from CAR analytics YAML (e.g., 'Moderate', 'High').",
+            "description": "Coverage level from CAR analytics YAML (e.g., 'Moderate', 'High'). It belongs to the (technique, analytic) edge: set here only when there is a single route to the item.",
             "examples": ["Low", "Moderate", "High"]
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         }
       }
     },
     "deceptions": {
       "type": "array",
-      "description": "SHIELD deception techniques that counter the queried ATT&CK technique (COUNTERED_BY edges).",
+      "description": "SHIELD deception techniques that counter the queried ATT&CK technique (COUNTERED_BY edges). One item per techniqueId, however many routes reach it.",
       "items": {
         "type": "object",
         "required": ["techniqueId"],
@@ -77,13 +81,15 @@
           "name": {
             "type": "string",
             "description": "SHIELD technique name."
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         }
       }
     },
     "engagements": {
       "type": "array",
-      "description": "ENGAGE activity concepts that disrupt the queried ATT&CK technique (DISRUPTS edges, activities only — EAC prefix). Strategic concepts (SAC/SAP/SGO) are excluded.",
+      "description": "ENGAGE activity concepts that disrupt the queried ATT&CK technique (DISRUPTS edges, activities only — EAC prefix). Strategic concepts (SAC/SAP/SGO) are excluded. One item per activityId, approachId or goalId, however many routes reach it.",
       "items": {
         "type": "object",
         "description": "EngagementConcept node. Exactly one of activityId, approachId, or goalId will be present.",
@@ -110,7 +116,9 @@
           "name": {
             "type": "string",
             "description": "Engagement concept name."
-          }
+          },
+          "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+          "citation": { "$ref": "#/definitions/citation" }
         },
         "anyOf": [
           { "required": ["activityId"] },
@@ -131,6 +139,134 @@
         "has_coverage": {
           "type": "boolean",
           "description": "True when at least one of mitigations, detections, or deceptions is non-empty."
+        }
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "description": "Coverage per technique, for queries over several techniques, and also for a single technique when some item has more than one route. Each list holds references to items of the root list of the same name: every route is a reference, one per (technique, via_subtechnique).",
+      "items": {
+        "type": "object",
+        "required": ["technique_id"],
+        "additionalProperties": false,
+        "properties": {
+          "technique_id": {
+            "type": "string",
+            "pattern": "^T\\d{4}(\\.\\d{3})?$",
+            "description": "ATT&CK technique or subtechnique this entry covers."
+          },
+          "mitigations": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } },
+          "detections": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } },
+          "deceptions": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } },
+          "engagements": { "type": "array", "items": { "$ref": "#/definitions/coverageRef" } }
+        }
+      }
+    },
+    "atlas_adaptations": {
+      "type": "array",
+      "description": "ATLAS techniques adapted from an ATT&CK technique of this response. A parallel matrix beside ATT&CK: not a hop of the causal chain.",
+      "items": { "$ref": "#/definitions/atlasAdaptation" }
+    },
+    "truncation": {
+      "type": "array",
+      "description": "One note per list that was cut. Absent when nothing was cut.",
+      "items": { "$ref": "#/definitions/truncationNote" }
+    }
+  },
+  "definitions": {
+    "viaSubtechnique": {
+      "type": "string",
+      "pattern": "^T\\d{4}\\.\\d{3}$",
+      "description": "Sub-technique of the covered technique through which the item was reached. Absent when the item is linked to the technique itself. On a root list item it is set only when there is a single route to the item."
+    },
+    "citation": {
+      "type": "string",
+      "enum": ["cited", "sibling", "unknown"],
+      "description": "Whether the sub-technique in via_subtechnique is cited behind the paths of this response. The comparison uses citedIds as written, over the entries of all the IMPLEMENTS edges on the paths of this response that reach the technique, and of all their declaring sources; the first value that applies wins. 'cited': an entry's cited id is that sub-technique. 'unknown': the graph cannot tell, either because it carries no citation data (builds before 1.3) or because one of those entries has the rule revoked_remap+subtechnique_rollup or inherited_from_revoked+subtechnique_rollup, for which the graph does not record the successor sub-technique. 'sibling': an entry cites another sub-technique of the same technique. Otherwise the field is absent. It is also absent on items that were not reached through a sub-technique, and when the request started at the technique (no path). On a root list item it is set only when there is a single route to the item."
+    },
+    "coverageRef": {
+      "type": "object",
+      "description": "Reference to an item of a root list: one route to it, qualified for one technique.",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifier of the referenced item: d3fendId, analyticId, the deception's techniqueId, or activityId, approachId or goalId."
+        },
+        "via_subtechnique": { "$ref": "#/definitions/viaSubtechnique" },
+        "citation": { "$ref": "#/definitions/citation" },
+        "coverageLevel": {
+          "type": "string",
+          "description": "Coverage level from CAR analytics YAML for the (technique, analytic) edge of this route. Detections only.",
+          "examples": ["Low", "Moderate", "High"]
+        }
+      }
+    },
+    "atlasAdaptation": {
+      "type": "object",
+      "description": "An ATLAS technique or sub-technique that declares it is adapted from an ATT&CK technique (ADAPTED_FROM, ADR-0004).",
+      "required": ["atlas_id", "name", "via_technique", "source_field"],
+      "additionalProperties": false,
+      "properties": {
+        "atlas_id": {
+          "type": "string",
+          "pattern": "^AML\\.T\\d{4}(\\.\\d{3})?$",
+          "description": "ATLAS technique or sub-technique identifier."
+        },
+        "name": {
+          "type": "string",
+          "description": "ATLAS name, verbatim."
+        },
+        "maturity": {
+          "type": "string",
+          "enum": ["Feasible", "Demonstrated", "Realized"],
+          "description": "ATLAS maturity, verbatim."
+        },
+        "via_technique": {
+          "type": "string",
+          "pattern": "^T\\d{4}$",
+          "description": "ATT&CK technique through which the adaptation was found."
+        },
+        "via_subtechnique": {
+          "type": "string",
+          "pattern": "^T\\d{4}\\.\\d{3}$",
+          "description": "ATT&CK sub-technique that ATLAS adapts, when it is not the technique itself."
+        },
+        "source_field": {
+          "type": "string",
+          "enum": ["attack-reference"],
+          "description": "ATLAS field that declares the adaptation (sourceField of the ADAPTED_FROM edge)."
+        },
+        "mapping_usages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["Allowed", "Allowed-with-Review", "Discouraged", "Prohibited"]
+          },
+          "description": "CWE mapping guidance values of the weaknesses whose paths reach via_technique."
+        }
+      }
+    },
+    "truncationNote": {
+      "type": "object",
+      "description": "States that a list in the response was cut.",
+      "required": ["field", "total", "returned"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "Name of the list that was cut; for a nested list, a path such as vulnerabilities[CVE-2021-44228].resolvedPlatforms."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items before the cut."
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items returned."
         }
       }
     }

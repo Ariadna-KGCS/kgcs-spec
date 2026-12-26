@@ -1,0 +1,15 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix kgcs:   <http://www.motherhacker.me/kgcs/ontology/core#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
+@prefix fx:     <urn:kgcs:fixture:> .
+
+# derivation.shacl BridgeStatementShape: a second statement for the edge
+# (CAPEC-63, T1059) - one statement per edge. Both statements are reported,
+# each against the other.
+fx:br-capec-63-t1059-dup a derivation:BridgeStatement ;
+    rdf:subject fx:capec-63 ;
+    rdf:predicate kgcs:implemented_as ;
+    rdf:object fx:t1059 ;
+    derivation:ruleIds ( "declared" ) ;
+    derivation:citedIds ( "T1059" ) ;
+    derivation:declaringSources ( "ATTCK" ) .

@@ -4,16 +4,72 @@ All notable changes to the KGCS standard. Consumers (`kgcs-pipeline`, `kgcs-serv
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-26
+
+Graph content, bridge provenance and answer contracts for the query agents. No tagged `*-vX.Y.owl` file is modified; new terms arrive in new modules. The envelope `version` (`contracts/*.json`) stays `"1.0"`, and the envelope gains an optional `trace`; every contract change is additive for validation (not for what a request returns, see the upgrade notes), but the envelope is closed, so a consumer holding the 1.2 copy rejects a traced answer. One shape that already existed becomes stricter (`Vulnerability`, below). ADR-0009 and the ADR-0004 amendment of 2026-12-26 are **Accepted** (2026-12-26, HC); ADR-0005 stays **Proposed** and ships with this release as it stands.
+
+### Upgrade notes for consumers
+
+- **The `Vulnerability` shape is stricter.** `vulnStatus` and `description` are required (`cve.shacl.ttl` v1.3). A graph built with spec 1.2 validates against its own pin, not against 1.3, until it is reloaded.
+- **Contracts only add, for validation; not for what a request returns.** A 1.2 request or response still validates against the 1.3 contracts, but an unchanged 1.2 request can get a different answer (see `include_applicability`, `limit` and `mixed` below). The response schemas are closed (`additionalProperties: false`), so a consumer that validates against its 1.2 copy rejects the new fields: move the pin first.
+- **`vulnerabilities[].weakness` is deprecated** (`systems-response.json`); use `weaknesses[]`, one item per `CAUSED_BY` edge.
+- **`include_applicability` defaults to `false`**, so an unchanged 1.2 `vuln_lookup` request no longer receives the full applicability structure.
+- **`limit` defaults to 50**, so any unchanged request has its lists cut at 50, declared in `truncation[]`.
+- **The answer to the `mixed` intent changes shape:** it is the three-part full-chain response, `systems`, `offensive` and `defensive` (`full-chain-response.json`), each validated against its own contract, and it replaces the old flat object.
+- **Consumers check `vulnStatus` before reading a record,** which may be a `Rejected` one.
+- **`atlas_lookup` is a new intent and `atlas` a new agent** in `request-schema.json`: a consumer that dispatches on these enumerations handles or rejects them.
+- **`kgcs-pipeline` work implied by this release** (none of it is done here): write `vulnStatus` and `description`; write `ruleIds` / `citedIds` / `declaredBy` on the five bridge edges; remap revoked ATT&CK ids in the CAR, SHIELD and ENGAGE loaders and count the drops; roll up a `capec` reference on a live ATT&CK sub-technique to its parent (`mappings/attck-to-owl-v1.0.md`, "v1.3"), which the loader skips today; write `BuildMetadata.loadCounters`, with the `CWE.*` counters per distinct pair. Older builds have none of these.
+- **`kgcs-server` work implied by this release:** serve the new response fields, the full-chain and ATLAS responses, id lists and paging, the answer trace and the ATLAS annex.
+
+### Added — CVE status and description (`cve-enrichment-v1.0.owl`)
+
+- **New module `ontology/standards/cve-enrichment-v1.0.owl`**: `cve:vulnStatus` (NVD record status, verbatim, seven values) and `cve:description` (the NVD `en` text, literal and uncut). Mapping: `mappings/cve-enrichment-to-owl-v1.0.md`; the loader invents no placeholder.
+- `shapes/cve.shacl.ttl` v1.3: exactly one of each on every `Vulnerability` (`sh:Violation`); closed status vocabulary.
+
+### Added — load counters (`build-metadata-v1.1.owl`)
+
+- **New module `ontology/extensions/build-metadata-v1.1.owl`**, successor of v1.0 (sealed, unmodified): `build:load_counter`, graph `BuildMetadata.loadCounters`, `<STEP>.<counter>=<n>` values. Its `build:source_snapshot` comment names every source the shape accepts.
+- `shapes/build.shacl.ttl` v1.3: optional values, one per `<STEP>.<counter>` key. The counter vocabulary is in `mappings/mapping-coverage-matrix-v1.3.md`.
+
+### Added — provenance on the bridge edges into ATT&CK (ADR-0009)
+
+- **ADR-0009** (`docs/adr/ADR-0009-bridge-edge-provenance.md`, **Accepted** 2026-12-26): `IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY` and `DISRUPTS` carry `ruleIds`, `citedIds` and `declaredBy`, one entry per declaration behind the edge. No new edge and no new hop.
+- **New module `ontology/extensions/derivation-provenance-v1.0.owl`**, **new `shapes/derivation.shacl.ttl`** and **`docs/namespace-policy-v1.3.md`** (registers `derivation:`).
+- The "v1.3" sections of the `capec`, `attck`, `d3fend`, `car`, `shield` and `engage` mapping documents state the rules each source applies. Revoked targets are remapped on all five bridges; `car-to-owl-v1.0.md` also states that `coverage[].subtechniques[]` produces `DETECTED_BY` edges.
+
+### Changed — CWE 5.0 vocabulary
+
+- `shapes/cwe.shacl.ttl` admits two new impact values, `DoS: Prevent Access` and `Undefined Behavior` (27 in total), and two new mapping reasons, `Frequently-Resultant` and `Grouping` (14 in total), taken from the CWE 5.0 catalog.
+- The comments in the frozen `cwe-consequences-v1.0.owl` and `cwe-enrichment-v1.0.owl` list the shorter vocabularies (25 and 12 values): **the shape is normative**.
+
+### Added — response and request contracts
+
+- **Two new response contracts:** `contracts/full-chain-response.json` and `contracts/atlas-response.json`.
+- **`request-schema.json`:** intent `atlas_lookup` (`atlasId` or `search`) and agent `atlas`; `cweIds` for `attack_path` and `attackIds` for `coverage_map`, so `coverage_map` no longer requires `attackId` when `attackIds` is sent (a single id and a list sent together mean their union); constraints `include_applicability`, and `limit` / `offset` for paging.
+- **`systems-response.json`:** `vulnStatus`, `description`, `weaknesses[]` with the `CAUSED_BY` provenance, `kev`, `epss`, `ssvc[]`, `applicabilitySummary`, `matchedPlatforms`, `truncation[]`.
+- **`offensive-response.json`:** per path `mapping_usage`, `cited_attack_ids`, `rule_ids`; `weaknesses[]` saying how far the chain goes from each weakness; `atlas_adaptations[]`; `truncation[]`.
+- **`defensive-response.json`:** `via_subtechnique` and `citation` on each item, `coverage[]` per technique, `atlas_adaptations[]`, `truncation[]`.
+- **Envelope** (`agent-consumable-schema.json`): optional `trace` (graph build, query templates with their parameters, hops and `hops_total`). `definitions.BridgeEdgeProperties`.
+- **`agent-consumable-schema.md`:** `vulnStatus`, `description`, `loadCounters`, the three bridge edge properties, invariant 10 reworded and invariant 11 (the trace does not replace provenance).
+
+### Changed — ATLAS beside chain answers (ADR-0004 amendment)
+
+- **Amendment of 2026-12-26 to ADR-0004**, **Accepted** 2026-12-26: an answer may annex, to each ATT&CK technique a path has reached, the ATLAS techniques that declare `ADAPTED_FROM` it or one of its sub-techniques (`atlas_adaptations[]`). Never a hop, never counted in the confidence. No ontology or shape change. The contract invariant 10 already carries the amended text.
+
+### Documentation
+
+- `mappings/mapping-coverage-matrix-v1.3.md` (v1.2 kept frozen): v1.3 rows, bridge provenance, counter vocabulary, and Exclusions for CWE Groupings and Dimensions and for non-`en` CVE descriptions. `README.md`, `shapes/README.md`, `mappings/README.md`, `docs/GLOSSARY.md`, `docs/EXTENDING.md` updated.
+
 ### Added — catalog for `owl:imports` (no semantic change)
 
 - **The imports did not resolve.** Every module imports a namespace IRI (`…/core#`, `…/attack#`, `…/capec#`, `…/car#`, `…/cve#`, `…/cwe#`, `…/d3fend#`, `…/engage#`, `…/shield#`), while the modules declare other ontology IRIs (`…/core#CoreOntology`, `…/attack#AttackOntology`, …). OWL tools resolve an import by ontology IRI or by dereferencing it, so none of the nine targets loaded: `robot merge --input standards/cve-applicability-v1.0.owl` stopped at *Could not load imported ontology `…/core#`*. `tests/test_parse.py` could not see it, because parsing a file does not follow imports.
-- **New `ontology/catalog-v001.xml`** (OASIS XML catalog) maps each of the nine import targets to the local module that declares the namespace (`cve#` → `cve-ontology-v1.0.owl`, `cwe#` → `cwe-ontology-v1.0.owl`, …). No `*-vX.Y.owl` file changes (Hard Rule 1). With the catalog, `robot merge --catalog ontology/catalog-v001.xml --input <module>` loads all 23 files (ROBOT 1.9.8).
-- **New `tests/test_imports.py`** (33 tests on this branch): every import target has exactly one catalog entry and every entry is used; every entry points to an existing file under `ontology/` whose single `owl:Ontology` header is in the imported namespace; for every module the transitive import closure resolves to local files. Harness: 188 tests on a clean checkout of this branch.
+- **New `ontology/catalog-v001.xml`** (OASIS XML catalog) maps each of the nine import targets to the local module that declares the namespace (`cve#` → `cve-ontology-v1.0.owl`, `cwe#` → `cwe-ontology-v1.0.owl`, …). No `*-vX.Y.owl` file changes (Hard Rule 1). With the catalog, `robot merge --catalog ontology/catalog-v001.xml --input <module>` loads all 23 files when it was added (ROBOT 1.9.8).
+- **New `tests/test_imports.py`** (33 tests when added): every import target has exactly one catalog entry and every entry is used; every entry points to an existing file under `ontology/` whose single `owl:Ontology` header is in the imported namespace; for every module the transitive import closure resolves to local files. Harness: 188 tests on a clean checkout of the branch that added it.
 - **Known, not fixed here.** With imports resolving, ROBOT `validate-profile --profile DL` shows the ontology is **not in OWL 2 DL**: 37 violations from nine defects, all in sealed files (`ariadna-org/docs/owl-dl-profile-2026-12-21.md`). Among them, four cardinality rules in `engage-ontology-v1.0.owl` and `shield-ontology-v1.0.owl` are malformed and carry no OWL meaning, and `car`, `d3fend`, `engage` and `shield` use `attack:Technique` / `attack:Tactic` without importing `…/attack#`. Fixes need successor modules; not decided. Protégé looks for a catalog next to the opened file and was not tested with this layout.
 
 ### Proposed — ADR-0005, *Two graphs: KGCS and the local graph* (status **Proposed**, amended 2026-11-18)
 
-- **ADR-0005** (`docs/adr/ADR-0005-local-graph.md`, commit `aad6fbe`) records where organisation-specific security state lives, how it references KGCS by key, and what is never written into KGCS at run time (D1–D6). It is **Proposed, not Accepted**: acceptance is pending a planned ADR on edge classes (ADR-0008, not yet written) and HC review of the amended wording. No ontology, shape, contract or fixture changes; no spec release.
+- **ADR-0005** (`docs/adr/ADR-0005-local-graph.md`, commit `aad6fbe`) records where organisation-specific security state lives, how it references KGCS by key, and what is never written into KGCS at run time (D1–D6). It is **Proposed, not Accepted**: acceptance is pending a planned ADR on edge classes (ADR-0008, not part of this release) and HC review of the amended wording. No ontology, shape, contract or fixture changes of its own.
 - **Amended 2026-11-18.** D1 is rewritten as *logical separation mandatory, physical separation a deployment profile*: separate databases by default, a single database only as a conditional profile (never dumped or shared; every refresh exports, restores, re-imports and re-attaches by key; references to ATLAS nodes stay keys). D3 key names are corrected: a local node carries the KGCS key under a local property (`kgcs` plus the KGCS key property, for example `kgcsCveId`), never under the KGCS property name, with the build stamp `<pipelineCommit>@<buildTimestamp>` (v1.2.1 builds carry no `BuildMetadata.buildId`). The references to curated third-party edges in D4 and D6 now point at the planned ADR on edge classes instead of an exception defined elsewhere.
 - **Evidence for the amendment** (analysis against v1.2.1 and `kgcs-pipeline` `devel`; nothing executed against a database): of the 50 SHACL node shapes one (`atlas:AtlasBoundaryShape`) fails on a local edge into an ATLAS technique; of the 35 post-load checks one (`atlas_boundary`) does. The refresh cost of the single-database profile is not measured.
 - **Implied work, none of it done here:** a "Local graph" section in `docs/EXTENDING.md`, a new invariant in `contracts/agent-consumable-schema.md`, a local-observation module with its own ADR, a public-build gate (zero nodes with the local marker label) and `BuildMetadata.buildId` in the build-metadata successor module.

@@ -438,3 +438,23 @@ live successor; deprecated targets are dropped and counted.** The remap
 happens before the sub-technique → parent roll-up that `IMPLEMENTS`
 applies. SH-CORE-05 is unchanged: every `IMPLEMENTS` edge still starts at
 an `AttackPattern`.
+
+## v1.3 — Provenance of `IMPLEMENTS`
+
+Every `IMPLEMENTS` edge carries `ruleIds`, `citedIds` and `declaredBy`
+(`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned lists, one entry
+per declaration behind the edge.
+
+For a `Taxonomy_Mappings` row, `declaredBy` is `CAPEC` and `citedIds` is its
+`Entry_ID` in ATT&CK id form (the `T` prefix is added if absent; nothing else
+is rewritten). Rules applied:
+
+| `ruleIds` | When |
+| --- | --- |
+| `declared` | the cited id is a live technique |
+| `subtechnique_rollup` | the cited id is a live sub-technique; the edge is on its parent |
+| `revoked_remap` | the cited id is revoked and its successor is a technique |
+| `revoked_remap+subtechnique_rollup` | the cited id is revoked and its successor is a sub-technique; the edge is on the successor's parent |
+
+CAPEC declarations are never `inherited_from_revoked`. The same edge can also
+carry entries declared by ATT&CK (`attck-to-owl-v1.0.md`, "v1.3").

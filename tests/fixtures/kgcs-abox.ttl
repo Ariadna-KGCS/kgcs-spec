@@ -29,6 +29,7 @@
 @prefix epss:   <http://www.motherhacker.me/kgcs/ontology/epss#> .
 @prefix ssvc:   <http://www.motherhacker.me/kgcs/ontology/ssvc#> .
 @prefix atlas:  <http://www.motherhacker.me/kgcs/ontology/atlas#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
 @prefix fx:     <urn:kgcs:fixture:> .
 
 # --- CPE ---------------------------------------------------------------------
@@ -51,6 +52,8 @@ fx:pc-1 a kgcs:PlatformConfiguration ;
 
 fx:cve-1 a kgcs:Vulnerability ;
     cve:cveId "CVE-2024-0001" ;
+    cve:vulnStatus "Analyzed" ;
+    cve:description "Fixture description." ;
     cve:published "2024-01-15T10:00:00Z"^^xsd:dateTime ;
     cve:lastModified "2024-02-01T09:30:00Z"^^xsd:dateTime ;
     cve:source "nvd@nist.gov" ;
@@ -148,6 +151,7 @@ fx:cwe-79 a kgcs:Weakness ;
     cwe:abstraction "Base" ;
     cwe:description "Improper Neutralization of Input During Web Page Generation." ;
     cwe:mapping_usage "Allowed" ;
+    cwe:mapping_reasons "Frequently-Resultant" , "Grouping" ;
     cwe:structure "Simple" ;
     cwe:status "Stable" ;
     cwe:likelihood_of_exploit "High" ;
@@ -158,7 +162,8 @@ fx:cwe-79 a kgcs:Weakness ;
 fx:cwe-79-c1 a cwe:Consequence ;
     cwe:consequence_id "CWE-79-C1" ;
     cwe:scope "Confidentiality" , "Integrity" ;
-    cwe:technical_impact "Read Application Data" , "Execute Unauthorized Code or Commands" ;
+    cwe:technical_impact "Read Application Data" , "Execute Unauthorized Code or Commands" ,
+        "DoS: Prevent Access" , "Undefined Behavior" ;
     cwe:consequence_note "The most common attack performed with cross-site scripting involves the disclosure of information stored in user cookies." .
 
 # --- CAPEC (identity + consequence v1.1) -------------------------------------
@@ -315,7 +320,27 @@ fx:t1059 kgcs:mitigated_by fx:d3-pa ;
 
 fx:eac0001 kgcs:disrupts fx:t1059 .
 
-# --- Build metadata (build-metadata-v1.0.owl) --------------------------------
+# Bridge-edge provenance (derivation-provenance-v1.0.owl, ADR-0009): one
+# statement per annotated edge. CAPEC cites T1059 and its sub-technique
+# T1059.001 for CAPEC-63; both declarations land on the one IMPLEMENTS edge.
+
+fx:br-capec-63-t1059 a derivation:BridgeStatement ;
+    rdf:subject fx:capec-63 ;
+    rdf:predicate kgcs:implemented_as ;
+    rdf:object fx:t1059 ;
+    derivation:ruleIds ( "declared" "subtechnique_rollup" ) ;
+    derivation:citedIds ( "T1059" "T1059.001" ) ;
+    derivation:declaringSources ( "CAPEC" "CAPEC" ) .
+
+fx:br-eac0001-t1059 a derivation:BridgeStatement ;
+    rdf:subject fx:eac0001 ;
+    rdf:predicate kgcs:disrupts ;
+    rdf:object fx:t1059 ;
+    derivation:ruleIds ( "declared" ) ;
+    derivation:citedIds ( "T1059" ) ;
+    derivation:declaringSources ( "ENGAGE" ) .
+
+# --- Build metadata (build-metadata-v1.1.owl) --------------------------------
 
 fx:build-1 a build:BuildMetadata ;
     build:spec_version "1.2.0" ;
@@ -323,4 +348,5 @@ fx:build-1 a build:BuildMetadata ;
     build:pipeline_commit "b681e90" ;
     build:source_snapshot "CWE=4.20" , "CAPEC=3.9" , "D3FEND=1.3.0" ,
         "ATTCK=download:2026-09-06;modified-max:2026-08-04" , "CVE=2026-09-01T03:00:00Z" ,
-        "KEV=2026.09.25" , "EPSS=2026-09-27;model:v2026.06.15" , "ATLAS=2026.09" .
+        "KEV=2026.09.25" , "EPSS=2026-09-27;model:v2026.06.15" , "ATLAS=2026.09" ;
+    build:load_counter "KEV.dropped_no_vulnerability=1" , "CWE.caused_by_placeholder=66423" .

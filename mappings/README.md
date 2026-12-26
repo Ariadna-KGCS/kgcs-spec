@@ -29,7 +29,10 @@ All mappings preserve source identifiers, timestamps, and relationships. The cor
 - [epss-to-owl-v1.0.md](epss-to-owl-v1.0.md) (v1.2, decision extension)
 - [ssvc-to-owl-v1.0.md](ssvc-to-owl-v1.0.md) (v1.2, decision extension)
 - [atlas-to-owl-v1.0.md](atlas-to-owl-v1.0.md) (v1.2, ATLAS module)
-- [mapping-coverage-matrix-v1.0.md](mapping-coverage-matrix-v1.0.md) (frozen) · [mapping-coverage-matrix-v1.1.md](mapping-coverage-matrix-v1.1.md) (frozen) · [mapping-coverage-matrix-v1.2.md](mapping-coverage-matrix-v1.2.md) (current)
+- [cve-enrichment-to-owl-v1.0.md](cve-enrichment-to-owl-v1.0.md) (v1.3, `vulnStatus` and description)
+- [mapping-coverage-matrix-v1.0.md](mapping-coverage-matrix-v1.0.md) (frozen) · [mapping-coverage-matrix-v1.1.md](mapping-coverage-matrix-v1.1.md) (frozen) · [mapping-coverage-matrix-v1.2.md](mapping-coverage-matrix-v1.2.md) (frozen) · [mapping-coverage-matrix-v1.3.md](mapping-coverage-matrix-v1.3.md) (current)
+
+The `capec`, `attck`, `d3fend`, `car`, `shield` and `engage` mapping documents have a "v1.3" section on the provenance of their edge into ATT&CK ([ADR-0009](../docs/adr/ADR-0009-bridge-edge-provenance.md)).
 
 ---
 
@@ -49,6 +52,8 @@ All mappings preserve source identifiers, timestamps, and relationships. The cor
 | KEV / EPSS / SSVC (v1.2) | `kev-to-owl-v1.0.md`, `epss-to-owl-v1.0.md`, `ssvc-to-owl-v1.0.md` | `ontology/extensions/decision-extension-v1.0.owl` | ✅ Mapping complete; loaders pending (Q18) | 3 classes, 3 object properties, 32 datatype properties; leaf nodes adhered to Vulnerability (ADR-0003) |
 | ATLAS (v1.2) | `atlas-to-owl-v1.0.md` | `ontology/standards/atlas-ontology-v1.1.owl` (v1.2.1; v1.0 deprecated) | ✅ Mapping complete; loader pending (Q18) | 5 classes (4 labels + `AdaptedFromStatement`), 4 object properties, 13 datatype properties; parallel matrix beside ATT&CK, `ADAPTED_FROM` the only cross-standard edge (ADR-0004); source profiled on release 2026.09 |
 | SHIELD | `shield-to-owl-v1.0.md` | `ontology/standards/shield-ontology-v1.0.owl` | ✅ Mapping Complete | 6 entity types (Tactic, Technique, Opportunity, UseCase, Procedure, ATT&CK Mapping), hierarchical tactic-technique-opportunity-usecase federation with critical Opportunity→UseCase minimum cardinality (1); 11 object properties, 9 datatype properties (494 lines) |
+| CVE enrichment (v1.3) | `cve-enrichment-to-owl-v1.0.md` | `ontology/standards/cve-enrichment-v1.0.owl` | ✅ Mapping complete; loader pending | 2 datatype properties (`vulnStatus`, `description`), both required on Vulnerability |
+| Derivation provenance (v1.3) | "v1.3" sections of the six bridge mappings | `ontology/extensions/derivation-provenance-v1.0.owl` | ✅ Mapping complete; loaders pending | 1 class, 3 list properties on the five bridge edges into ATT&CK (ADR-0009) |
 
 ---
 

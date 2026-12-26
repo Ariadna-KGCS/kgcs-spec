@@ -418,3 +418,19 @@ edge is an ordinary `MITIGATED_BY` from the successor `Technique` /
 `SubTechnique`. The drop count is reported, never silent. The D3FEND
 release loaded is recorded as `D3FEND=<owl:versionInfo>` (e.g.
 `D3FEND=1.3.0`) in `BuildMetadata.sourceSnapshots`.
+
+## v1.3 — Provenance of `MITIGATED_BY`
+
+Every `MITIGATED_BY` edge carries `ruleIds`, `citedIds` and `declaredBy`
+(`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned lists, one entry
+per declaration behind the edge. `declaredBy` is `D3FEND`; `citedIds` is
+the ATT&CK id of the offensive side of the mapping row. Rules applied:
+
+| `ruleIds` | When |
+| --- | --- |
+| `declared` | the cited id is a live technique or sub-technique |
+| `revoked_remap` | the cited id is revoked; the edge is on its live successor |
+
+There is no roll-up: a cited sub-technique keeps the edge on the
+sub-technique. Rows that repeat the same cited id for the same
+pair give one entry.

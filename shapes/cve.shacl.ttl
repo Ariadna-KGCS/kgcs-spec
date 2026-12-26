@@ -1,10 +1,11 @@
-# KGCS CVE SHACL Shapes v1.2
+# KGCS CVE SHACL Shapes v1.3
 #
 # Validates Vulnerability, Reference and NVD applicability nodes against
 # the CVE ontology (ontology/standards/cve-ontology-v1.0.owl), the CVE
-# applicability module (ontology/standards/cve-applicability-v1.0.owl) and
-# the CAUSED_BY provenance module
-# (ontology/standards/cve-weakness-provenance-v1.0.owl).
+# applicability module (ontology/standards/cve-applicability-v1.0.owl), the
+# CAUSED_BY provenance module
+# (ontology/standards/cve-weakness-provenance-v1.0.owl) and the CVE
+# enrichment module (ontology/standards/cve-enrichment-v1.0.owl).
 #
 # Source standard: NIST NVD CVE JSON 2.0
 # Enforcement level: STRICT (reject at ingest)
@@ -23,6 +24,9 @@
 # length, closed vocabularies, one statement per (CVE, CWE) pair, statement
 # backed by a real kgcs:caused_by triple); cve:CausedByProvenanceCoverageShape
 # warns on CAUSED_BY edges loaded without provenance (pre-v1.1 loaders).
+#
+# v1.3: vulnStatus (closed NVD vocabulary) and description ('en') are required
+# on every Vulnerability node.
 
 @prefix sh:    <http://www.w3.org/ns/shacl#> .
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
@@ -40,6 +44,7 @@
 #   - cveId matching the canonical CVE-YYYY-NNNNN format
 #   - published date (NVD assignment date)
 #   - source (NVD sourceIdentifier, e.g. cve@mitre.org)
+#   - vulnStatus (NVD record status) and description (NVD 'en' text)
 #
 # Note: CAUSED_BY (minCount 0) because NVD uses NVD-CWE-Other / NVD-CWE-noinfo
 # for ~15% of CVEs, which have no mappable CWE ID. Tracked as a coverage metric
@@ -78,6 +83,27 @@ cve:VulnerabilityShape
         sh:minCount 1 ;
         sh:message "Vulnerability must have a source identifier." ;
         sh:severity sh:Warning ;
+    ] ;
+
+    # vulnStatus: NVD record status, verbatim (cve-enrichment-v1.0.owl)
+    sh:property [
+        sh:path cve:vulnStatus ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "Modified" "Analyzed" "Deferred" "Rejected" "Awaiting Analysis" "Received" "Undergoing Analysis" ) ;
+        sh:message "Vulnerability must have exactly one vulnStatus from the NVD status vocabulary." ;
+        sh:severity sh:Violation ;
+    ] ;
+
+    # description: NVD descriptions[] entry with lang 'en', verbatim and uncut
+    sh:property [
+        sh:path cve:description ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Vulnerability must have exactly one description (the NVD 'en' text)." ;
+        sh:severity sh:Violation ;
     ] .
 
 

@@ -76,7 +76,7 @@ capec:AttackPatternShape
 #
 # Graph label :Consequence is shared with CWE (provenance by topology);
 # vocabularies stay source-separated — CAPEC's 10-value impact enum is
-# validated here, CWE's 25-value enum in cwe.shacl.ttl. Never merge them.
+# validated here, CWE's 27-value enum in cwe.shacl.ttl. Never merge them.
 # ---------------------------------------------------------------------------
 
 capec:ConsequenceShape
