@@ -4,7 +4,7 @@ Purpose: quick audit view of schema-to-OWL mapping coverage for ETL implementati
 
 Supersedes `mapping-coverage-matrix-v1.2.md` (kept frozen). v1.3 adds the CVE
 enrichment module (`vulnStatus` and the English description), the provenance
-of the five bridge edges into ATT&CK (ADR-0009, Proposed), the load counters
+of the five bridge edges into ATT&CK (ADR-0009), the load counters
 of the build metadata with their vocabulary, the CWE 5.0 vocabulary values and
 new **Exclusions** rows. Every v1.2 row is carried over unchanged unless
 marked *(v1.3)*. A v1.3 row marked **planned (loader)** waits for the pipeline

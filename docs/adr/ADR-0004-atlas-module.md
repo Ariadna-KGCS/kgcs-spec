@@ -1,6 +1,6 @@
 # ADR-0004 — ATLAS module: a parallel matrix beside ATT&CK, bridged only by ADAPTED_FROM
 
-**Status:** Accepted (2026-09-27, HC); amended 2026-09-27 for spec v1.2.1 (open question 1: ATLAS-native edge names). The amendment of 2026-12-26 (ATLAS beside chain answers, spec v1.3.0, last section) is Proposed, pending acceptance by HC
+**Status:** Accepted (2026-09-27, HC); amended 2026-09-27 for spec v1.2.1 (open question 1: ATLAS-native edge names). The amendment of 2026-12-26 (ATLAS beside chain answers, spec v1.3.0, last section) is Accepted (2026-12-26, HC)
 **Scope:** modelling of MITRE ATLAS (Adversarial Threat Landscape for AI Systems) tactics, techniques, sub-techniques and mitigations in the KGCS graph, and of the one relation ATLAS declares towards ATT&CK
 **Deciders:** Humbert Costas
 **Spec artifacts:** `ontology/standards/atlas-ontology-v1.1.owl` (v1.2.1; supersedes the sealed, deprecated `atlas-ontology-v1.0.owl` of v1.2.0), `shapes/atlas.shacl.ttl` v1.1, `shapes/build.shacl.ttl` v1.2 (`ATLAS` key), `mappings/atlas-to-owl-v1.0.md`, `mappings/mapping-coverage-matrix-v1.2.md`, `docs/namespace-policy-v1.2.md`, `contracts/agent-consumable-schema.md` (invariant 10), `contracts/agent-consumable-schema.json` (`definitions.AtlasTacticProperties`, `AtlasTechniqueProperties`, `AtlasMitigationProperties`, `AdaptedFromEdgeProperties`)
@@ -345,8 +345,8 @@ any item is a CHANGELOG note on a v1.2.x, not a silent edit of this list.
 
 ## Amendment (2026-12-26, HC): ATLAS beside chain answers
 
-**Status of this amendment:** Proposed (drafted 2026-12-26), pending acceptance
-by Humbert Costas. The decision accepted on 2026-09-27 stays Accepted.
+**Status of this amendment:** Accepted (2026-12-26, HC). The decision accepted
+on 2026-09-27 stays Accepted.
 For spec v1.3.0, `contracts/agent-consumable-schema.md` already carries the
 amended invariant 10.
 

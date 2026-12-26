@@ -225,7 +225,7 @@ node attaches to one.
   equivalence, and it carries the cited id and URL.
 - **Case studies** (`AML.CS####`) are not loaded in module v1.0.
 
-### Derivation provenance of the bridge edges (v1.3, ADR-0009, Proposed)
+### Derivation provenance of the bridge edges (v1.3, ADR-0009)
 
 The edges `IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY` and
 `DISRUPTS` say what their sources declared and how the edge follows from it,
@@ -245,7 +245,7 @@ source).
 collapsed, as `<STEP>.<counter>=<n>` values. They describe the build; they are
 not part of the chain.
 
-### ATLAS adaptations beside a chain answer (v1.3, ADR-0004 amendment, Proposed)
+### ATLAS adaptations beside a chain answer (v1.3, ADR-0004 amendment)
 
 An answer may list, beside an ATT&CK technique a path has already reached, the
 ATLAS techniques that declare `ADAPTED_FROM` it or one of its sub-techniques.

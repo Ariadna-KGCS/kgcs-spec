@@ -1,6 +1,6 @@
 # ADR-0009 — Provenance on the bridge edges into ATT&CK
 
-**Status:** Proposed (drafted 2026-12-26)
+**Status:** Accepted (2026-12-26, HC)
 **Scope:** provenance of the five edges between ATT&CK and the standards around it: `IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY`, `DISRUPTS`
 **Deciders:** Humbert Costas
 **Spec artifacts:** `ontology/extensions/derivation-provenance-v1.0.owl`, `shapes/derivation.shacl.ttl`, `docs/namespace-policy-v1.3.md`, the "v1.3" sections of `mappings/{capec,attck,d3fend,car,shield,engage}-to-owl-v1.0.md`

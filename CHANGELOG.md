@@ -4,9 +4,9 @@ All notable changes to the KGCS standard. Consumers (`kgcs-pipeline`, `kgcs-serv
 
 ## [Unreleased]
 
-## [1.3.0]
+## [1.3.0] — 2026-12-26
 
-Graph content, bridge provenance and answer contracts for the query agents. No tagged `*-vX.Y.owl` file is modified; new terms arrive in new modules. The envelope `version` (`contracts/*.json`) stays `"1.0"`, and the envelope gains an optional `trace`; every contract change is additive for validation (not for what a request returns, see the upgrade notes), but the envelope is closed, so a consumer holding the 1.2 copy rejects a traced answer. One shape that already existed becomes stricter (`Vulnerability`, below). ADR-0009 and the ADR-0004 amendment of 2026-12-26 are **Proposed**, pending acceptance by HC; ADR-0005 stays **Proposed** and ships with this release as it stands.
+Graph content, bridge provenance and answer contracts for the query agents. No tagged `*-vX.Y.owl` file is modified; new terms arrive in new modules. The envelope `version` (`contracts/*.json`) stays `"1.0"`, and the envelope gains an optional `trace`; every contract change is additive for validation (not for what a request returns, see the upgrade notes), but the envelope is closed, so a consumer holding the 1.2 copy rejects a traced answer. One shape that already existed becomes stricter (`Vulnerability`, below). ADR-0009 and the ADR-0004 amendment of 2026-12-26 are **Accepted** (2026-12-26, HC); ADR-0005 stays **Proposed** and ships with this release as it stands.
 
 ### Upgrade notes for consumers
 
@@ -31,9 +31,9 @@ Graph content, bridge provenance and answer contracts for the query agents. No t
 - **New module `ontology/extensions/build-metadata-v1.1.owl`**, successor of v1.0 (sealed, unmodified): `build:load_counter`, graph `BuildMetadata.loadCounters`, `<STEP>.<counter>=<n>` values. Its `build:source_snapshot` comment names every source the shape accepts.
 - `shapes/build.shacl.ttl` v1.3: optional values, one per `<STEP>.<counter>` key. The counter vocabulary is in `mappings/mapping-coverage-matrix-v1.3.md`.
 
-### Added — provenance on the bridge edges into ATT&CK (ADR-0009, Proposed)
+### Added — provenance on the bridge edges into ATT&CK (ADR-0009)
 
-- **ADR-0009** (`docs/adr/ADR-0009-bridge-edge-provenance.md`, **Proposed**): `IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY` and `DISRUPTS` carry `ruleIds`, `citedIds` and `declaredBy`, one entry per declaration behind the edge. No new edge and no new hop.
+- **ADR-0009** (`docs/adr/ADR-0009-bridge-edge-provenance.md`, **Accepted** 2026-12-26): `IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY` and `DISRUPTS` carry `ruleIds`, `citedIds` and `declaredBy`, one entry per declaration behind the edge. No new edge and no new hop.
 - **New module `ontology/extensions/derivation-provenance-v1.0.owl`**, **new `shapes/derivation.shacl.ttl`** and **`docs/namespace-policy-v1.3.md`** (registers `derivation:`).
 - The "v1.3" sections of the `capec`, `attck`, `d3fend`, `car`, `shield` and `engage` mapping documents state the rules each source applies. Revoked targets are remapped on all five bridges; `car-to-owl-v1.0.md` also states that `coverage[].subtechniques[]` produces `DETECTED_BY` edges.
 
@@ -52,9 +52,9 @@ Graph content, bridge provenance and answer contracts for the query agents. No t
 - **Envelope** (`agent-consumable-schema.json`): optional `trace` (graph build, query templates with their parameters, hops and `hops_total`). `definitions.BridgeEdgeProperties`.
 - **`agent-consumable-schema.md`:** `vulnStatus`, `description`, `loadCounters`, the three bridge edge properties, invariant 10 reworded and invariant 11 (the trace does not replace provenance).
 
-### Changed — ATLAS beside chain answers (ADR-0004 amendment, Proposed)
+### Changed — ATLAS beside chain answers (ADR-0004 amendment)
 
-- **Amendment of 2026-12-26 to ADR-0004**, **Proposed**: an answer may annex, to each ATT&CK technique a path has reached, the ATLAS techniques that declare `ADAPTED_FROM` it or one of its sub-techniques (`atlas_adaptations[]`). Never a hop, never counted in the confidence. No ontology or shape change. The contract invariant 10 already carries the amended text.
+- **Amendment of 2026-12-26 to ADR-0004**, **Accepted** 2026-12-26: an answer may annex, to each ATT&CK technique a path has reached, the ATLAS techniques that declare `ADAPTED_FROM` it or one of its sub-techniques (`atlas_adaptations[]`). Never a hop, never counted in the confidence. No ontology or shape change. The contract invariant 10 already carries the amended text.
 
 ### Documentation
 

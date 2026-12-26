@@ -32,7 +32,7 @@
 - A **versioned module scoped to one standard** (enrichment, consequences, applicability, a future `-v1.1.owl` successor) lives in `ontology/standards/<std>-<module>-vX.Y.owl` and declares its terms in that standard's namespace (`docs/namespace-policy-v1.1.md`).
 - A **cross-cutting module** (alignment axioms, graph labels, build metadata, derivation provenance, an organisational extension such as `asset`) lives in `ontology/extensions/`.
 - Frozen files are never edited or moved. A module that changes the meaning of an existing term is a successor file, not an addition. A successor may also restate a sealed module and add to it (`build-metadata-v1.1.owl`).
-- The loader of a bridge edge into ATT&CK (`IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY`, `DISRUPTS`) writes its provenance (`ruleIds`, `citedIds`, `declaredBy`), remaps revoked targets and counts what it drops in `BuildMetadata.loadCounters` (ADR-0009, Proposed). A new bridge edge, declaring source or rule is a spec change: the three lists of values are closed. `ADAPTED_FROM` keeps its own provenance (ADR-0004).
+- The loader of a bridge edge into ATT&CK (`IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY`, `DISRUPTS`) writes its provenance (`ruleIds`, `citedIds`, `declaredBy`), remaps revoked targets and counts what it drops in `BuildMetadata.loadCounters` (ADR-0009). A new bridge edge, declaring source or rule is a spec change: the three lists of values are closed. `ADAPTED_FROM` keeps its own provenance (ADR-0004).
 - Every module ships with: a shape update (new `shapes/<std>.shacl.ttl` version or a new shape file), a mapping doc (`mappings/<std>-<module>-to-owl-vX.Y.md`), a `CHANGELOG.md` entry, one focus node per new shape in `tests/fixtures/kgcs-abox.ttl` and at least one negative case in `tests/fixtures/negative/` with its `manifest.json` entry.
 
 ---
@@ -271,6 +271,6 @@ If future work adds an LLM for richer natural-language understanding, it must si
 - [adr/ADR-0001-consequence-subnodes.md](adr/ADR-0001-consequence-subnodes.md) — Worked example of a versioned module decision
 - [adr/ADR-0003-decision-extension.md](adr/ADR-0003-decision-extension.md) — Worked example of an adhered-leaf extension (closed shapes, no chain edges, dated append-only scores)
 - [adr/ADR-0004-atlas-module.md](adr/ADR-0004-atlas-module.md) — Worked example of a parallel standard beside the chain (own namespace, closed shapes, boundary guard, one provenance-carrying bridge edge)
-- [adr/ADR-0009-bridge-edge-provenance.md](adr/ADR-0009-bridge-edge-provenance.md) — Provenance of the edges into ATT&CK (Proposed)
+- [adr/ADR-0009-bridge-edge-provenance.md](adr/ADR-0009-bridge-edge-provenance.md) — Provenance of the edges into ATT&CK (Accepted)
 - `../shapes/README.md` — Shape conventions, alignment modules, inference mode
 - Example loaders: `etl/load_cpe.py`, `etl/load_cve.py` (in `kgcs-pipeline`)
