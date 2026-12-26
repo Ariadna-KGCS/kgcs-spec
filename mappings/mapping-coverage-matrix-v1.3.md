@@ -315,6 +315,13 @@ collapsed. `build.shacl.ttl` v1.3 checks the form and allows one value per
 `<STEP>.<counter>` key; it does not check the names. The table is the
 vocabulary of v1.3. All counters are **planned (loader)**.
 
+In the counters of the bridge edges, as in the rule of
+`attck-to-owl-v1.0.md`:
+
+- **deprecated**: the cited id, or the end of its `revoked-by` chain, is
+  deprecated;
+- **unresolved**: the cited id is in none of the loaded bundles.
+
 | Counter | Counts |
 | --- | --- |
 | `KEV.dropped_no_vulnerability` | KEV catalog entries whose CVE has no `Vulnerability` node |
@@ -326,9 +333,10 @@ vocabulary of v1.3. All counters are **planned (loader)**.
 | `CWE.caused_by_placeholder` | distinct (CVE, value) pairs, in the newest record of each CVE, whose value is `NVD-CWE-Other` or `NVD-CWE-noinfo` |
 | `CWE.caused_by_not_a_weakness` | distinct (CVE, CWE id) pairs, in the newest record of each CVE, whose id is not a Weakness of the loaded catalog (a Category, Grouping or View) |
 | `ATTCK.skipped_revoked` | ATT&CK objects not loaded because they are revoked or deprecated |
-| `ATTCK.implements_dropped_deprecated` | references behind `IMPLEMENTS` whose cited id is deprecated |
-| `ATTCK.implements_unresolved` | references behind `IMPLEMENTS` whose cited id leads to no live technique |
-| `D3FEND.mitigated_by_dropped_deprecated` | D3FEND (ATT&CK id, technique) pairs whose ATT&CK id is deprecated |
+| `ATTCK.implements_dropped_deprecated` | references behind `IMPLEMENTS` dropped as deprecated |
+| `ATTCK.implements_unresolved` | references behind `IMPLEMENTS` whose cited id is unresolved |
+| `D3FEND.mitigated_by_dropped_deprecated` | D3FEND (ATT&CK id, technique) pairs dropped as deprecated |
+| `D3FEND.mitigated_by_unresolved` | D3FEND (ATT&CK id, technique) pairs whose ATT&CK id is unresolved |
 | `CAR.detected_by_dropped` | CAR citations that give no `DETECTED_BY` edge (deprecated or unresolved id) |
 | `SHIELD.countered_by_dropped` | SHIELD mapping records that give no `COUNTERED_BY` edge (deprecated or unresolved id) |
 | `ENGAGE.disrupts_dropped` | ENGAGE citations that give no `DISRUPTS` edge (deprecated or unresolved id) |

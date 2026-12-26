@@ -6,7 +6,7 @@ All notable changes to the KGCS standard. Consumers (`kgcs-pipeline`, `kgcs-serv
 
 ## [1.3.0]
 
-Graph content, bridge provenance and answer contracts for the query agents, on `feature/spec-v1.3`. No frozen `*-vX.Y.owl` file is modified and no term is added to a frozen namespace. The response envelope (`contracts/*.json` `version: "1.0"`) is unchanged; every contract change is additive. One shape that already existed becomes stricter (`Vulnerability`, below). ADR-0009 and the ADR-0004 amendment of 2026-12-26 are **Proposed**, pending acceptance by HC; ADR-0005 stays **Proposed** and ships with this release as it stands.
+Graph content, bridge provenance and answer contracts for the query agents, on `feature/spec-v1.3`. No tagged `*-vX.Y.owl` file is modified; new terms arrive in new modules. The envelope `version` (`contracts/*.json`) stays `"1.0"`, and the envelope gains an optional `trace`; every contract change is additive, but the envelope is closed, so a consumer holding the 1.2 copy rejects a traced answer. One shape that already existed becomes stricter (`Vulnerability`, below). ADR-0009 and the ADR-0004 amendment of 2026-12-26 are **Proposed**, pending acceptance by HC; ADR-0005 stays **Proposed** and ships with this release as it stands.
 
 ### Upgrade notes for consumers
 
