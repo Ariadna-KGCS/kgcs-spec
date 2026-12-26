@@ -64,6 +64,7 @@
 
 - **Definition:** Named vulnerability with unique ID
 - **Key property:** `cveId` (e.g., CVE-2025-1234)
+- **Record status and text (v1.3):** `vulnStatus` (NVD record status, verbatim; consumers must check it before reading a `Rejected` record) and `description` (the NVD `en` text, literal and uncut); both required
 - **CVSS versions coexist:** v2.0, v3.1, v4.0 are separate nodes (never merged)
 - **Relationships:**
   - `affects` → PlatformConfiguration
@@ -223,6 +224,33 @@ node attaches to one.
   ATLAS and another standard; it is provenance of the ATLAS object, not an
   equivalence, and it carries the cited id and URL.
 - **Case studies** (`AML.CS####`) are not loaded in module v1.0.
+
+### Derivation provenance of the bridge edges (v1.3, ADR-0009, Proposed)
+
+The edges `IMPLEMENTS`, `MITIGATED_BY`, `DETECTED_BY`, `COUNTERED_BY` and
+`DISRUPTS` say what their sources declared and how the edge follows from it,
+in three index-aligned lists, one entry per declaration: `ruleIds`,
+`citedIds` (the ATT&CK id as the source cites it) and `declaredBy` (the
+source).
+
+- **Declared** edge — at least one entry has the rule `declared`: the source
+  cites the object the edge joins.
+- **Derived** edge — every entry comes from a rule: a sub-technique rolled up
+  to its parent, a revoked id remapped to its successor, or a declaration
+  inherited from a revoked object.
+
+### Load counters (v1.3)
+
+`BuildMetadata.loadCounters` states what each load step dropped, skipped or
+collapsed, as `<STEP>.<counter>=<n>` values. They describe the build; they are
+not part of the chain.
+
+### ATLAS adaptations beside a chain answer (v1.3, ADR-0004 amendment, Proposed)
+
+An answer may list, beside an ATT&CK technique a path has already reached, the
+ATLAS techniques that declare `ADAPTED_FROM` it or one of its sub-techniques.
+It is a cross-reference: not a hop, not counted in the confidence, and never a
+statement that the vulnerability enables the ATLAS technique.
 
 ## Causal Chain (Critical Invariant)
 

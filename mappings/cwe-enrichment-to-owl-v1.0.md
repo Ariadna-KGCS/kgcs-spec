@@ -26,7 +26,7 @@ enrichment introduced by `ontology/standards/cwe-enrichment-v1.0.owl`.
 | `Description` | `cwe:description` | `description` | 1..1 | free text |
 | `Extended_Description` | `cwe:extended_description` | `extendedDescription` | 0..1 | StructuredText → flattened |
 | `Mapping_Notes/Usage` | `cwe:mapping_usage` | `mappingUsage` | 1..1 | UsageEnumeration (4) |
-| `Mapping_Notes/Reasons/Reason/@Type` | `cwe:mapping_reasons` | `mappingReasons` | 0..N | ReasonEnumeration (12) |
+| `Mapping_Notes/Reasons/Reason/@Type` | `cwe:mapping_reasons` | `mappingReasons` | 0..N | ReasonEnumeration (14) |
 | `@Structure` | `cwe:structure` | `structure` | 1..1 | StructureEnumeration (3) |
 | `@Status` | `cwe:status` | `status` | 1..1 | StatusEnumeration (6) |
 | `Alternate_Terms/Alternate_Term/Term` | `cwe:alternate_terms` | `alternateTerms` | 0..N | free text (terms only) |

@@ -28,12 +28,12 @@ per hop.
 ## Layout
 
 - `ontology/core/` — core OWL ontology (v1.0, **frozen**)
-- `ontology/standards/` — per-standard OWL modules: CPE, CVE, CVSS, CWE, CAPEC, ATT&CK, D3FEND, CAR, SHIELD, ENGAGE (v1.0, **frozen**), plus versioned modules scoped to one standard (`cwe-enrichment`, `cwe-consequences`, `capec-consequences`, `cve-applicability`, `cve-weakness-provenance`)
+- `ontology/standards/` — per-standard OWL modules: CPE, CVE, CVSS, CWE, CAPEC, ATT&CK, D3FEND, CAR, SHIELD, ENGAGE (v1.0, **frozen**), plus versioned modules scoped to one standard (`cwe-enrichment`, `cwe-consequences`, `capec-consequences`, `cve-applicability`, `cve-weakness-provenance`, `cve-enrichment`)
 - `ontology/standards/atlas-ontology-v1.1.owl` — MITRE ATLAS as a parallel matrix beside ATT&CK (v1.2.1, ADR-0004; ATLAS-native edges `ACHIEVES` / `SPECIALIZES`); `atlas-ontology-v1.0.owl` (v1.2.0) is sealed and deprecated
-- `ontology/extensions/` — versioned cross-cutting modules: asset extension (v1.0, frozen), ATT&CK–core alignment, graph labels, build metadata, decision extension (KEV, EPSS, SSVC; v1.2, ADR-0003)
+- `ontology/extensions/` — versioned cross-cutting modules: asset extension (v1.0, frozen), ATT&CK–core alignment, graph labels, build metadata (v1.1, with load counters), decision extension (KEV, EPSS, SSVC; v1.2, ADR-0003), derivation provenance of the bridge edges into ATT&CK (v1.3, ADR-0009, Proposed)
 - `shapes/` — SHACL shapes per standard + rule-engine spec
 - `mappings/` — standard→OWL mapping docs + coverage matrix
-- `contracts/` — machine-readable contracts (JSON Schema): graph schema for agents, request/response envelopes
+- `contracts/` — machine-readable contracts (JSON Schema): graph schema for agents, request/response envelopes, per-agent responses (systems, offensive, defensive, full chain, ATLAS)
 - `docs/` — namespace policy, model documentation, glossary, ADRs
 - `tests/` — validation harness (`python -m pytest`): parse, meta-SHACL, OWL↔SHACL alignment, JSON Schema, ABox fixtures with negative cases
 
@@ -48,13 +48,14 @@ per hop.
 
 ## Status
 
+**v1.3.0** (tag `v1.3.0`) — `Vulnerability.vulnStatus` and `description` (`cve-enrichment-v1.0.owl`, both required), provenance on the five bridge edges into ATT&CK (ADR-0009, Proposed), load counters (`build-metadata-v1.1.owl`), CWE 5.0 vocabulary values, and additive contracts for the query agents: full-chain and ATLAS responses, id lists and paging, an answer trace and an ATLAS annex to chain answers (ADR-0004 amendment, Proposed). ADR-0005 (two graphs) ships with it, still Proposed. A graph built with spec 1.2 validates against its own pin, not against 1.3.
+
 **v1.2.1** (2026-09-27; tag `v1.2.1`) — ATLAS-native edge names: `ACHIEVES` / `SPECIALIZES` replace the label-scoped `PART_OF` / `SUBTECHNIQUE_OF` (ADR-0004 open question 1); `atlas-ontology-v1.1.owl` supersedes the sealed v1.0, `shapes/atlas.shacl.ttl` v1.1. **v1.2.0** (2026-09-27; tag `v1.2.0`) — decision extension: `KevEntry`, `EpssScore`, `SsvcDecision` adhered to `Vulnerability` (ADR-0003, Accepted), `shapes/decision.shacl.ttl`; ATLAS module: `atlas-ontology-v1.0.owl`, `shapes/atlas.shacl.ttl` (ADR-0004, Accepted); `build.shacl.ttl` v1.2, namespace policy v1.2. **v1.1.0** (2026-09-26) — first minor release on top of the frozen v1.0 baseline. It adds versioned modules (CWE enrichment, consequences, CVE applicability, CAUSED_BY provenance, graph labels, ATT&CK–core alignment, build metadata), the validation harness, and the 2026-09-26 graph-quality fixes. See `CHANGELOG.md`. **v1.0.0**: the frozen KGCS v1.0 baseline, migrated verbatim from the seed repo (OWL byte-identical).
 
-### Open decisions (2026-12-21)
+### Open decisions (2026-12-26)
 
-- **Merge** — branch `fix/imports-catalog` (`ontology/catalog-v001.xml`, `tests/test_imports.py`; CHANGELOG `[Unreleased]`) goes to `devel` by pull request.
-- **Release** — the catalog changes no semantics: tag it as **v1.2.2**, or ship it with the next minor release.
-- **OWL 2 DL** — with imports resolving, ROBOT `validate-profile` reports 37 violations from nine defects, all in sealed files (`ariadna-org/docs/owl-dl-profile-2026-12-21.md`). Either successor modules in a **v1.3.0** (which needs a choice, OWL or SHACL, for the four malformed cardinality rules in `engage` and `shield`), or the defects documented as known issues in the ontology paper and fixed later.
+- **Proposed ADRs** — accept or amend [ADR-0009](docs/adr/ADR-0009-bridge-edge-provenance.md) (provenance of the bridge edges), the [ADR-0004](docs/adr/ADR-0004-atlas-module.md) amendment (ATLAS beside chain answers) and [ADR-0005](docs/adr/ADR-0005-local-graph.md) (two graphs).
+- **OWL 2 DL** — with imports resolving, ROBOT `validate-profile` reports 37 violations from nine defects, all in sealed files (`ariadna-org/docs/owl-dl-profile-2026-12-21.md`, measured before the v1.3 modules, which have not been checked); v1.3.0 does not fix them. Either successor modules in a later release (which needs a choice, OWL or SHACL, for the four malformed cardinality rules in `engage` and `shield`), or the defects documented as known issues in the ontology paper and fixed later.
 - **Controls → ATT&CK** (from [`docs/analysis/watch-list-sources-2026-12-21.md`](docs/analysis/watch-list-sources-2026-12-21.md)) — an ADR for a new defensive layer from `Technique` (CTID Mappings Explorer: CIS 8.1.2 and ISO 27001:2022 at ATT&CK 19.1 first; ATT&CK mitigations `M####` before or not), or keep controls as an outbound seam in kgcs-integrations.
 - **CTID KEV → ATT&CK** (same analysis) — a CVE→Technique mapping, i.e. a shortcut: it can only be admitted to KGCS-source under ADR-0008 (D2 rule 7); whether to admit it there as the first curated source, or to keep it as a research comparison only.
 - **OSV.dev** (from [`docs/analysis/pipeline-references-2026-12-21.md`](docs/analysis/pipeline-references-2026-12-21.md)) — an ADR admitting it as a source (PURL applicability from `Vulnerability` beside the CPE configurations, per-ecosystem licensing, dated snapshot), or leave it to the organisation side (osv-scanner in kgcs-integrations).

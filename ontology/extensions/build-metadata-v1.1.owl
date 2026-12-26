@@ -76,7 +76,7 @@ build:source_snapshot a owl:DatatypeProperty ;
     rdfs:domain build:BuildMetadata ;
     rdfs:range xsd:string ;
     rdfs:label "source snapshot" ;
-    rdfs:comment "One value per loaded source, formatted \"<SOURCE>=<snapshot>\" where SOURCE is one of CPE, CVE, CVSS, CWE, CAPEC, ATTCK, D3FEND, CAR, SHIELD, ENGAGE and snapshot is the feed version or download timestamp recorded by the downloader (e.g. \"CWE=4.20\", \"CVE=2026-09-01T03:00:00Z\"). Graph property: sourceSnapshots (string array)." .
+    rdfs:comment "One value per loaded source, formatted \"<SOURCE>=<snapshot>\" where SOURCE is one of CPE, CVE, CVSS, CWE, CAPEC, ATTCK, D3FEND, CAR, SHIELD, ENGAGE, KEV, EPSS, ATLAS and snapshot is the feed version or download timestamp recorded by the downloader (e.g. \"CWE=4.20\", \"CVE=2026-09-01T03:00:00Z\"). Graph property: sourceSnapshots (string array)." .
 
 build:load_counter a owl:DatatypeProperty ;
     rdfs:domain build:BuildMetadata ;

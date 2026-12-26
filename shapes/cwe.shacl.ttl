@@ -20,6 +20,12 @@
 # sub-nodes with synthetic deterministic keys, record grouping
 # preserved). CWE vocabularies only — CAPEC consequences are
 # validated in capec.shacl.ttl with their own enums; never merge.
+#
+# Spec v1.3: four values not in that XSD come from the CWE 5.0 catalog:
+# the mapping reasons "Frequently-Resultant" and "Grouping" (14 values) and
+# the impacts "DoS: Prevent Access" and "Undefined Behavior" (27 values).
+# The frozen OWL comments list the shorter vocabularies; this shape is
+# normative.
 
 @prefix sh:    <http://www.w3.org/ns/shacl#> .
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
