@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://kgcs.motherhacker.me/schema/full-chain-response.json",
   "title": "KGCS Full Chain Response Data",
-  "description": "Schema for the 'data' field in full-chain responses: the parts of the Systems, Offensive and Defensive responses side by side. This schema only states that each part is an object. The consumer must validate each part against its own contract: systems against systems-response.json, offensive against offensive-response.json, defensive against defensive-response.json. Placed inside the canonical response envelope (agent-consumable-schema.json).",
+  "description": "Schema for the 'data' field in full-chain responses: the parts of the Systems, Offensive and Defensive responses side by side. This schema only states that each part is an object. The consumer must validate each part against its own contract: systems against systems-response.json, offensive against offensive-response.json, defensive against defensive-response.json. atlas_adaptations appear inside the offensive and defensive parts, not at the root: the aggregator must not add them at the root. The example shows a chain that ends at the weakness, which is a result and not an error. Placed inside the canonical response envelope (agent-consumable-schema.json).",
   "type": "object",
   "required": ["systems"],
   "additionalProperties": false,
@@ -25,32 +25,65 @@
       "systems": {
         "vulnerabilities": [
           {
-            "cveId": "CVE-2021-44228",
-            "scores": [{ "version": "3.1", "baseScore": 10.0 }],
-            "weaknesses": [{ "cweId": "CWE-917" }]
+            "cveId": "CVE-2021-26084",
+            "source": "security@atlassian.com",
+            "published": "2021-08-30T07:15:06.587Z",
+            "scores": [
+              { "version": "2.0", "baseScore": 7.5 },
+              { "version": "3.1", "baseScore": 9.8 }
+            ],
+            "weaknesses": [
+              {
+                "cweId": "CWE-917",
+                "name": "Improper Neutralization of Special Elements used in an Expression Language Statement",
+                "abstraction": "Base",
+                "mappingUsage": "Allowed",
+                "sources": ["nvd@nist.gov", "134c704f-9b21-4f2e-91b3-4a467353bcc0"],
+                "sourceRoles": ["nvd", "adp"],
+                "types": ["Primary", "Secondary"]
+              }
+            ],
+            "kev": {
+              "dateAdded": "2021-11-03",
+              "dueDate": "2021-11-17",
+              "catalogVersion": "2026.11.25",
+              "requiredAction": "Apply updates per vendor instructions.",
+              "knownRansomwareCampaignUse": "Known",
+              "forensicTriage": "No",
+              "vendorProject": "Atlassian",
+              "product": "Confluence Server and Data Center",
+              "vulnerabilityName": "Atlassian Confluence Server and Data Center Object-Graph Navigation Language (OGNL) Injection Vulnerability",
+              "cwes": ["CWE-917"]
+            },
+            "epss": {
+              "score": 0.99999,
+              "percentile": 0.99997,
+              "scoreDate": "2026-11-26",
+              "scoreTimestamp": "2026-11-26T12:00:25Z",
+              "modelVersion": "v2026.06.15"
+            },
+            "ssvc": [
+              {
+                "exploitation": "active",
+                "automatable": "yes",
+                "technicalImpact": "total",
+                "timestamp": "2025-12-16T18:01:22.351686Z",
+                "version": "2.0.3",
+                "role": "CISA Coordinator",
+                "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                "sourceRole": "adp"
+              }
+            ]
           }
         ]
       },
       "offensive": {
-        "techniques": [
-          {
-            "id": "T1059",
-            "name": "Command and Scripting Interpreter",
-            "tactics": ["Execution"],
-            "capec": ["CAPEC-242"]
-          }
-        ],
-        "attack_paths": [
-          {
-            "weakness_id": "CWE-917",
-            "attack_pattern_id": "CAPEC-242",
-            "technique_id": "T1059",
-            "mapping_type": "direct"
-          }
+        "techniques": [],
+        "weaknesses": [
+          { "weakness_id": "CWE-917", "mapping_usage": "Allowed", "reaches": "weakness" }
         ]
       },
       "defensive": {
-        "technique_id": "T1059",
         "mitigations": [],
         "detections": [],
         "deceptions": [],

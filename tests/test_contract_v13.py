@@ -199,6 +199,11 @@ def test_atlas_accepts_every_optional_field():
 def test_atlas_rejects(change):
     assert errors("atlas-response.json", {"techniques": [dict(ATLAS_TECHNIQUE, **change)]})
 
+@pytest.mark.parametrize("bad", [{"techniques": [], "atlas_adaptations": []}, {"truncation": []}],
+    ids=["unknown-root-key", "no-techniques"])
+def test_atlas_root_stays_closed(bad):
+    assert errors("atlas-response.json", bad)
+
 def test_atlas_truncation_note_is_the_shared_definition():
     assert load("atlas-response.json")["definitions"]["truncationNote"] \
         == load("systems-response.json")["definitions"]["truncationNote"]
