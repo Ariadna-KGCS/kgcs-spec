@@ -107,7 +107,7 @@
         },
         "degradation": {
           "type": "array",
-          "description": "Ordered list of applied confidence penalties, e.g. ['missing_hop:capec', 'stale_data'].",
+          "description": "Ordered list of applied confidence penalties, e.g. ['missing_hop:capec', 'stale_data']. It also holds notices that do not change value (for example discouraged_mapping_only).",
           "items": { "type": "string" }
         }
       }
@@ -169,7 +169,7 @@
         },
         "hops": {
           "type": "array",
-          "description": "Relationships walked to build the answer. The list may be truncated: see hops_total.",
+          "description": "Causal-chain and CAPEC/ATT&CK hierarchy relationships walked to build the answer. It does not list the ADAPTED_FROM reads of the ATLAS annex (agent-consumable-schema.md, invariant 10), nor the leaf annotations (KEV, EPSS, SSVC, applicability): those are visible through templates[] and the data. An atlas_lookup answer lists the ATLAS relationships it walked. The list may be truncated: see hops_total.",
           "items": {
             "type": "object",
             "required": ["type", "from", "to"],
@@ -185,7 +185,7 @@
         "hops_total": {
           "type": "integer",
           "minimum": 0,
-          "description": "Number of hops before any truncation. hops_total greater than the length of hops means the list was cut. A server must send it when it cuts the hops list."
+          "description": "Number of hops before any truncation, counting the relationships that hops lists. hops_total greater than the length of hops means the list was cut. A server must send it when it cuts the hops list."
         }
       }
     }

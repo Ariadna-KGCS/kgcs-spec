@@ -125,6 +125,10 @@ def test_coverage_references(name):
     assert errors("defensive-response.json", covered(name, dict(REF, name="x")))
     assert errors("defensive-response.json", covered(name, {"citation": "cited"}))
 
+def test_coverage_reference_has_its_own_coverage_level():
+    ref = {"id": "CAR-2020-04-001", "via_subtechnique": "T1027.001", "coverageLevel": "Moderate"}
+    assert errors("defensive-response.json", covered("detections", ref)) == []
+
 @pytest.mark.parametrize("bad", [
     {"weaknesses": [{"weakness_id": "CWE-20", "reaches": "weakness", "score": 1}]},
     {"weaknesses": [{"weakness_id": "CWE-20"}]},

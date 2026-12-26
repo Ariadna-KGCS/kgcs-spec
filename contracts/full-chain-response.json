@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://kgcs.motherhacker.me/schema/full-chain-response.json",
   "title": "KGCS Full Chain Response Data",
-  "description": "Schema for the 'data' field in full-chain responses: the parts of the Systems, Offensive and Defensive responses side by side. This schema only states that each part is an object. The consumer must validate each part against its own contract: systems against systems-response.json, offensive against offensive-response.json, defensive against defensive-response.json. atlas_adaptations appear inside the offensive and defensive parts, not at the root: the aggregator must not add them at the root. The example shows a chain that ends at the weakness, which is a result and not an error. Placed inside the canonical response envelope (agent-consumable-schema.json).",
+  "description": "Schema for the 'data' field in full-chain responses, the answer to the `mixed` intent: the parts of the Systems, Offensive and Defensive responses side by side. This schema only states that each part is an object. The consumer must validate each part against its own contract: systems against systems-response.json, offensive against offensive-response.json, defensive against defensive-response.json. atlas_adaptations appear inside the offensive and defensive parts, not at the root: the aggregator must not add them at the root. The example shows a chain that ends at the weakness, which is a result and not an error. Placed inside the canonical response envelope (agent-consumable-schema.json).",
   "type": "object",
   "required": ["systems"],
   "additionalProperties": false,

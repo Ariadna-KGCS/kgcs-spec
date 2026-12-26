@@ -305,7 +305,7 @@ its mapping document.
 | `MITIGATED_BY` | D3FEND | `off_tech_id` | since v1.1 |
 | `DETECTED_BY` | CAR | `coverage[].technique`, `coverage[].subtechniques[]` | planned (loader) |
 | `COUNTERED_BY` | SHIELD | the technique id of the mapping record | planned (loader) |
-| `DISRUPTS` | ENGAGE | `attack_techniques[].id` | planned (loader) |
+| `DISRUPTS` | ENGAGE | `attack_techniques[].id`; the reference loader reads `attack_id` from `attack_mapping.json` | planned (loader) |
 
 ## Load counters (`build-metadata-v1.1.owl`, v1.3) *(v1.3)*
 
@@ -314,6 +314,11 @@ of `<STEP>.<counter>=<n>` values: what each load step dropped, skipped or
 collapsed. `build.shacl.ttl` v1.3 checks the form and allows one value per
 `<STEP>.<counter>` key; it does not check the names. The table is the
 vocabulary of v1.3. All counters are **planned (loader)**.
+
+The NVD-derived counters (`CVSS.*`, `SSVC.*`, `CWE.*`) use, for a CVE with
+several records, the same record as `vulnStatus` and `description`: the one
+with the greatest `lastModified` (`cve-enrichment-to-owl-v1.0.md`,
+"Transformation Notes"). It is what "the newest record" means below.
 
 In the counters of the bridge edges, as in the "v1.3" section of
 `attck-to-owl-v1.0.md`, every dropped edge is one or the other, never both:
@@ -336,7 +341,7 @@ In the counters of the bridge edges, as in the "v1.3" section of
 | `CWE.caused_by_not_a_weakness` | distinct (CVE, CWE id) pairs, in the newest record of each CVE, whose id is not a Weakness of the loaded catalog (a Category, Grouping or View) |
 | `ATTCK.skipped_revoked` | ATT&CK objects not loaded because they are revoked or deprecated |
 | `ATTCK.implements_dropped_deprecated` | references behind `IMPLEMENTS` dropped as deprecated |
-| `ATTCK.implements_unresolved` | references behind `IMPLEMENTS` whose cited id is unresolved |
+| `ATTCK.implements_unresolved` | references behind `IMPLEMENTS` whose reference is unresolved |
 | `D3FEND.mitigated_by_dropped_deprecated` | D3FEND (ATT&CK id, technique) pairs dropped as deprecated |
 | `D3FEND.mitigated_by_unresolved` | D3FEND (ATT&CK id, technique) pairs whose ATT&CK id is unresolved |
 | `CAR.detected_by_dropped` | CAR citations that give no `DETECTED_BY` edge (deprecated or unresolved id) |

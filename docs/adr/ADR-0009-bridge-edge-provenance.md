@@ -97,9 +97,12 @@ sub-technique from a parent.
 - **Spec:** new module, shape file, namespace `derivation:`. No frozen file
   changes; no new edge and no new hop of the causal chain.
 - **Pipeline:** the loaders of ATT&CK, D3FEND, CAR, SHIELD and ENGAGE write
-  the three lists. CAR, SHIELD and ENGAGE also start to remap revoked
-  targets (`mappings/attck-to-owl-v1.0.md`, "v1.3"), so their edge counts can
-  change.
+  the three lists. The ATT&CK loader (`load_attck.py`) writes them on
+  `IMPLEMENTS`, for the CAPEC `Taxonomy_Mappings` declarations as well as for
+  the ATT&CK `capec` references; the D3FEND, CAR, SHIELD and ENGAGE loaders
+  write them on their own edge. CAR, SHIELD and ENGAGE also start to remap
+  revoked targets (`mappings/attck-to-owl-v1.0.md`, "v1.3"), so their edge
+  counts can change.
 - **Agents:** an answer can show the cited id and the rule next to a hop.
 - **Open:** the KGCS-source build reference; the declarations a rule drops
   are only counted (`BuildMetadata.loadCounters`), not listed.

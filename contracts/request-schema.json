@@ -25,7 +25,7 @@
     "intent": {
       "type": "string",
       "enum": ["vuln_lookup", "attack_path", "coverage_map", "mixed", "atlas_lookup"],
-      "description": "Query intent. Determines which agent(s) are invoked and which payload fields are required."
+      "description": "Query intent. Determines which agent(s) are invoked and which payload fields are required. The answer to 'mixed' is the three-part full-chain shape (full-chain-response.json): systems, offensive and defensive. Since 1.3.0 it replaces the old flat object."
     },
     "payload": {
       "type": "object",
@@ -51,20 +51,20 @@
         "include_applicability": {
           "type": "boolean",
           "default": false,
-          "description": "Whether to return the full CPE applicability structure of each vulnerability."
+          "description": "Whether to return the full CPE applicability structure of each vulnerability. Defaults to false: an unchanged 1.2 vuln_lookup request no longer receives the full structure."
         },
         "limit": {
           "type": "integer",
           "minimum": 1,
           "maximum": 500,
           "default": 50,
-          "description": "Page size: maximum number of items to return. Applies to every result list the response may cut; truncation[] names each cut list."
+          "description": "Page size: maximum number of items to return. Applies to every result list the response may cut; truncation[] names each cut list. Defaults to 50: any unchanged request has its lists cut at 50, declared in truncation[]. Results are in a stable order by id; a list no longer than limit is returned whole whatever the offset."
         },
         "offset": {
           "type": "integer",
           "minimum": 0,
           "default": 0,
-          "description": "Number of items to skip before the page starts. Applies to every result list the response may cut; truncation[] names each cut list."
+          "description": "Number of items to skip before the page starts. Applies to every result list the response may cut; truncation[] names each cut list. Results are in a stable order by id; a list no longer than limit is returned whole whatever the offset."
         }
       }
     }

@@ -1,4 +1,4 @@
-# KGCS CWE SHACL Shapes v1.2
+# KGCS CWE SHACL Shapes v1.3
 #
 # Validates Weakness and Consequence nodes against the CWE ontology
 # (ontology/standards/cwe-ontology-v1.0.owl), the CWE enrichment

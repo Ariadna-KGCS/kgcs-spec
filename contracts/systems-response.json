@@ -39,7 +39,7 @@
           "vulnStatus": {
             "type": "string",
             "enum": ["Modified", "Analyzed", "Deferred", "Rejected", "Awaiting Analysis", "Received", "Undergoing Analysis"],
-            "description": "NVD record status, verbatim."
+            "description": "NVD record status, verbatim. Consumers check it before reading the record, which may be a 'Rejected' one."
           },
           "description": {
             "type": "string",
@@ -473,7 +473,7 @@
       "properties": {
         "field": {
           "type": "string",
-          "description": "Name of the list that was cut."
+          "description": "Name of the list that was cut; for a nested list, a path such as vulnerabilities[CVE-2021-44228].resolvedPlatforms."
         },
         "total": {
           "type": "integer",

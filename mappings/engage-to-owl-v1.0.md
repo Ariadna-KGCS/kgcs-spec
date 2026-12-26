@@ -496,8 +496,9 @@ The ontology implementation will define engage:* properties and classes followin
 
 Every `DISRUPTS` edge carries `ruleIds`, `citedIds` and `declaredBy`
 (`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned lists, one entry
-per declaration behind the edge. `declaredBy` is `ENGAGE`; `citedIds` is
-`attack_techniques[].id` as written. Rules applied:
+per declaration behind the edge. `declaredBy` is `ENGAGE`; `citedIds` is the
+cited ATT&CK id as written. The source field is `attack_techniques[].id`; the
+reference loader reads `attack_id` from `attack_mapping.json`. Rules applied:
 
 | `ruleIds` | When |
 | --- | --- |
