@@ -315,12 +315,14 @@ collapsed. `build.shacl.ttl` v1.3 checks the form and allows one value per
 `<STEP>.<counter>` key; it does not check the names. The table is the
 vocabulary of v1.3. All counters are **planned (loader)**.
 
-In the counters of the bridge edges, as in the rule of
-`attck-to-owl-v1.0.md`:
+In the counters of the bridge edges, as in the "v1.3" section of
+`attck-to-owl-v1.0.md`, every dropped edge is one or the other, never both:
 
 - **deprecated**: the cited id, or the end of its `revoked-by` chain, is
   deprecated;
-- **unresolved**: the cited id is in none of the loaded bundles.
+- **unresolved**: every other dropped edge: the cited id is in none of the
+  loaded bundles, or it is revoked with no live successor, or (`IMPLEMENTS`
+  only) the parent of the roll-up is not a live technique.
 
 | Counter | Counts |
 | --- | --- |

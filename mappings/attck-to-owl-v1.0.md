@@ -168,7 +168,10 @@ applies to `IMPLEMENTS` (CAPEC and ATT&CK references), `MITIGATED_BY`
 (D3FEND), `DETECTED_BY` (CAR), `COUNTERED_BY` (SHIELD) and `DISRUPTS`
 (ENGAGE). v1.1 named only the CAPEC and D3FEND bridges. A revoked id is
 remapped to its live successor; a deprecated or unresolved one gets no edge
-and is counted, per bridge, in `BuildMetadata.loadCounters`.
+and is counted, per bridge, in `BuildMetadata.loadCounters`. From v1.3
+**unresolved** is every dropped edge that is not deprecated: the cited id is
+in no loaded bundle, or it is revoked with no live successor, or
+(`IMPLEMENTS` only) the parent of the roll-up is not a live technique.
 
 **Properties.** Every edge of the five carries `ruleIds`, `citedIds` and
 `declaredBy` (`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned
