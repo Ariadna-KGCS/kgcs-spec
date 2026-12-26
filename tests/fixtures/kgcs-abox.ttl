@@ -148,6 +148,7 @@ fx:cwe-79 a kgcs:Weakness ;
     cwe:abstraction "Base" ;
     cwe:description "Improper Neutralization of Input During Web Page Generation." ;
     cwe:mapping_usage "Allowed" ;
+    cwe:mapping_reasons "Frequently-Resultant" , "Grouping" ;
     cwe:structure "Simple" ;
     cwe:status "Stable" ;
     cwe:likelihood_of_exploit "High" ;
@@ -158,7 +159,8 @@ fx:cwe-79 a kgcs:Weakness ;
 fx:cwe-79-c1 a cwe:Consequence ;
     cwe:consequence_id "CWE-79-C1" ;
     cwe:scope "Confidentiality" , "Integrity" ;
-    cwe:technical_impact "Read Application Data" , "Execute Unauthorized Code or Commands" ;
+    cwe:technical_impact "Read Application Data" , "Execute Unauthorized Code or Commands" ,
+        "DoS: Prevent Access" , "Undefined Behavior" ;
     cwe:consequence_note "The most common attack performed with cross-site scripting involves the disclosure of information stored in user cookies." .
 
 # --- CAPEC (identity + consequence v1.1) -------------------------------------
