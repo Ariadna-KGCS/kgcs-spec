@@ -36,6 +36,15 @@
             "description": "Authoritative source identifier (sourceIdentifier from NVD).",
             "examples": ["nvd@nist.gov"]
           },
+          "vulnStatus": {
+            "type": "string",
+            "enum": ["Modified", "Analyzed", "Deferred", "Rejected", "Awaiting Analysis", "Received", "Undergoing Analysis"],
+            "description": "NVD record status, verbatim."
+          },
+          "description": {
+            "type": "string",
+            "description": "NVD English description of the vulnerability."
+          },
           "scores": {
             "type": "array",
             "description": "CVSS scores across all versions. Each version is a separate node — never merged.",
@@ -65,7 +74,7 @@
           },
           "weakness": {
             "type": "object",
-            "description": "Root-cause weakness via CAUSED_BY edge. Absent when CVE has no canonical CWE (NVD placeholder).",
+            "description": "Deprecated since 1.3.0; use weaknesses",
             "required": ["cweId"],
             "additionalProperties": false,
             "properties": {
@@ -83,6 +92,203 @@
               "name": {
                 "type": "string",
                 "description": "CWE name from MITRE CWE catalog."
+              }
+            }
+          },
+          "weaknesses": {
+            "type": "array",
+            "description": "All root-cause weaknesses, one item per CAUSED_BY edge. sources, sourceRoles and types are the edge provenance, index-aligned.",
+            "items": {
+              "type": "object",
+              "required": ["cweId"],
+              "additionalProperties": false,
+              "properties": {
+                "cweId": {
+                  "type": "string",
+                  "pattern": "^CWE-\\d+$",
+                  "description": "Canonical CWE identifier.",
+                  "examples": ["CWE-917", "CWE-79"]
+                },
+                "name": {
+                  "type": "string",
+                  "description": "CWE name from MITRE CWE catalog."
+                },
+                "abstraction": {
+                  "type": "string",
+                  "enum": ["Pillar", "Class", "Base", "Variant", "Compound"],
+                  "description": "CWE abstraction level."
+                },
+                "mappingUsage": {
+                  "type": "string",
+                  "enum": ["Allowed", "Allowed-with-Review", "Discouraged", "Prohibited"],
+                  "description": "CWE mapping guidance: whether this entry should be used to map vulnerabilities."
+                },
+                "sources": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Raw NVD weaknesses[].source identifiers, verbatim."
+                },
+                "sourceRoles": {
+                  "type": "array",
+                  "items": { "type": "string", "enum": ["nvd", "cna", "adp"] },
+                  "description": "Role of each source, aligned with sources."
+                },
+                "types": {
+                  "type": "array",
+                  "items": { "type": "string", "enum": ["Primary", "Secondary"] },
+                  "description": "NVD weaknesses[].type, aligned with sources."
+                }
+              }
+            }
+          },
+          "kev": {
+            "type": "object",
+            "description": "CISA Known Exploited Vulnerabilities entry (HAS_KEV_ENTRY). Absent when the CVE has no entry in the loaded catalog.",
+            "required": ["dateAdded", "dueDate", "catalogVersion"],
+            "additionalProperties": false,
+            "properties": {
+              "dateAdded": {
+                "type": "string",
+                "format": "date",
+                "description": "Date the CVE entered the catalog."
+              },
+              "dueDate": {
+                "type": "string",
+                "format": "date",
+                "description": "Date the required action is due."
+              },
+              "catalogVersion": {
+                "type": "string",
+                "description": "Version of the catalog file the entry was loaded from."
+              },
+              "dateReleased": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Release timestamp of that catalog file."
+              },
+              "requiredAction": {
+                "type": "string"
+              },
+              "knownRansomwareCampaignUse": {
+                "type": "string",
+                "enum": ["Known", "Unknown"]
+              },
+              "forensicTriage": {
+                "type": "string",
+                "enum": ["Yes", "No"],
+                "description": "Whether BOD 26-04 requires forensic triage."
+              },
+              "vendorProject": {
+                "type": "string"
+              },
+              "product": {
+                "type": "string"
+              },
+              "vulnerabilityName": {
+                "type": "string"
+              },
+              "shortDescription": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "cwes": {
+                "type": "array",
+                "items": { "type": "string", "pattern": "^CWE-([0-9])+$" },
+                "description": "KEV cwes[], verbatim. Not CAUSED_BY edges; see weaknesses."
+              }
+            }
+          },
+          "epss": {
+            "type": "object",
+            "description": "FIRST EPSS score (HAS_EPSS), reported as published with its date and model version.",
+            "required": ["score", "percentile", "scoreDate", "modelVersion"],
+            "additionalProperties": false,
+            "properties": {
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "percentile": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "scoreDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "scoreTimestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "modelVersion": {
+                "type": "string",
+                "description": "EPSS model version. Scores from different model versions are not comparable."
+              }
+            }
+          },
+          "ssvc": {
+            "type": "array",
+            "description": "SSVC decisions (HAS_SSVC), one per publisher timestamp.",
+            "items": {
+              "type": "object",
+              "required": ["exploitation", "automatable", "technicalImpact", "timestamp"],
+              "additionalProperties": false,
+              "properties": {
+                "exploitation": {
+                  "type": "string",
+                  "enum": ["none", "poc", "active"]
+                },
+                "automatable": {
+                  "type": "string",
+                  "enum": ["no", "yes"]
+                },
+                "technicalImpact": {
+                  "type": "string",
+                  "enum": ["partial", "total"]
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "version": {
+                  "type": "string",
+                  "enum": ["2.0.3"],
+                  "description": "SSVC version."
+                },
+                "role": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "NVD source identifier of the publisher."
+                },
+                "sourceRole": {
+                  "type": "string",
+                  "enum": ["adp"]
+                }
+              }
+            }
+          },
+          "applicabilitySummary": {
+            "type": "object",
+            "description": "Size of the applicability structure of this CVE, for use when the full structure is not returned.",
+            "additionalProperties": false,
+            "properties": {
+              "configurations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "criteria": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "platforms": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           },
@@ -244,6 +450,40 @@
               }
             }
           }
+        }
+      }
+    },
+    "matchedPlatforms": {
+      "type": "array",
+      "description": "CPE URIs of the platforms the query input matched.",
+      "items": { "type": "string" }
+    },
+    "truncation": {
+      "type": "array",
+      "description": "One note per list that was cut. Absent when nothing was cut.",
+      "items": { "$ref": "#/definitions/truncationNote" }
+    }
+  },
+  "definitions": {
+    "truncationNote": {
+      "type": "object",
+      "description": "States that a list in the response was cut.",
+      "required": ["field", "total", "returned"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "Name of the list that was cut."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items before the cut."
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of items returned."
         }
       }
     }
