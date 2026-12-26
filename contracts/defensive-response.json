@@ -182,7 +182,7 @@
     "citation": {
       "type": "string",
       "enum": ["cited", "sibling", "unknown"],
-      "description": "Whether CAPEC cited the sub-technique in via_subtechnique: 'cited' it did; 'sibling' it cited another sub-technique of the same technique; 'unknown' the graph does not tell."
+      "description": "Whether the sub-technique in via_subtechnique is cited: 'cited' a declaring source of the path's IMPLEMENTS edge cites that sub-technique; 'sibling' the source cites another sub-technique of the same technique, not this one; 'unknown' the graph carries no citation data (builds before 1.3). Absent when the source cites the technique itself and no sub-technique, and on items that were not reached through a sub-technique."
     },
     "coverageRef": {
       "type": "object",

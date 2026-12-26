@@ -110,7 +110,7 @@
           "cited_attack_ids": {
             "type": "array",
             "items": { "type": "string" },
-            "description": "ATT&CK ids as CAPEC cites them (citedIds of the IMPLEMENTS edge, ADR-0009), one per declaration. Absent when the graph does not record them."
+            "description": "ATT&CK ids cited by the declaring source or sources of the IMPLEMENTS edge (citedIds, ADR-0009): CAPEC's ATT&CK mapping, or the ATT&CK object's own capec reference; for inherited entries, the id of the revoked object. One per declaration. Absent when the graph does not record them."
           },
           "rule_ids": {
             "type": "array",

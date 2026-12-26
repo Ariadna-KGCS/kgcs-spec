@@ -134,3 +134,9 @@ def test_coverage_references(name):
     ids=["weakness-key", "weakness-reaches", "atlas-key", "atlas-source", "truncation"])
 def test_offensive_new_objects_stay_closed(bad):
     assert errors("offensive-response.json", dict(bad, techniques=[]))
+
+@pytest.mark.parametrize("entry", [
+    {"technique_id": "T1027", "score": 1}, {"mitigations": [REF]}],
+    ids=["unknown-key", "no-technique-id"])
+def test_coverage_entry_stays_closed(entry):
+    assert errors("defensive-response.json", dict(DEF_OLD, coverage=[entry]))
