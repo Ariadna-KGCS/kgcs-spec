@@ -1,0 +1,106 @@
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
+@prefix kgcs: <http://www.motherhacker.me/kgcs/ontology/core#> .
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+#################################################################
+# Ontology Declaration
+#
+# Cross-cutting module (namespace-policy-v1.3.md). Declares the
+# provenance of the five bridge edges into ATT&CK: which rule
+# produced the edge, which ATT&CK id the source cites, and which
+# source declares it. The edges are the frozen core relations
+#
+#   kgcs:implemented_as   graph IMPLEMENTS
+#   kgcs:mitigated_by     graph MITIGATED_BY
+#   kgcs:detected_by      graph DETECTED_BY
+#   kgcs:countered_by     graph COUNTERED_BY
+#   kgcs:disrupts         graph DISRUPTS
+#
+# Storage model (ADR-0009, docs/adr/ADR-0009-bridge-edge-provenance.md):
+# the edges themselves are unchanged; each carries three aligned
+# list properties, one entry per declaration behind the edge,
+# same order in all three:
+#
+#   (capec63)-[:IMPLEMENTS {ruleIds:    ["declared", "subtechnique_rollup"],
+#                           citedIds:   ["T1059",    "T1059.001"],
+#                           declaredBy: ["CAPEC",    "CAPEC"]}]->(t1059)
+#
+# Every IMPLEMENTS, MITIGATED_BY, DETECTED_BY, COUNTERED_BY and
+# DISRUPTS edge of a 1.3 build carries the three; an edge without
+# them comes from an earlier build.
+#
+# Rule ids (closed vocabulary):
+#   declared                                   the source cites the object
+#                                              the edge joins
+#   subtechnique_rollup                        the source cites a
+#                                              sub-technique; the edge is on
+#                                              its parent
+#   revoked_remap                              the source cites a revoked
+#                                              id; the edge is on the
+#                                              revoked-by successor
+#   revoked_remap+subtechnique_rollup          both, remap first
+#   inherited_from_revoked                     the declaration sits on a
+#                                              revoked ATT&CK object; the
+#                                              edge is on its successor
+#   inherited_from_revoked+subtechnique_rollup both, inheritance first
+# Declaring sources (closed vocabulary):
+#   CAPEC, ATTCK, D3FEND, CAR, SHIELD, ENGAGE
+# Which rules each source can produce is stated in the v1.3 section
+# of its mapping document. Adding a value is a spec change.
+#
+# RDF form, following cve-weakness-provenance-v1.0.owl: three
+# ordered, duplicate-preserving lists have no plain-triple form, so
+# the edge is reified. One derivation:BridgeStatement (an
+# rdf:Statement) per annotated edge, whose rdf:subject /
+# rdf:predicate / rdf:object name the edge and whose three list
+# properties hold rdf:List values of xsd:string literals.
+#
+# The statement annotates an existing edge; it is not a node of the
+# causal chain and no traversal may pass through it. No new classes
+# in kgcs:, frozen modules untouched.
+#################################################################
+
+derivation:DerivationProvenanceOntology a owl:Ontology ;
+    rdfs:label "KGCS Derivation Provenance Module v1.0" ;
+    rdfs:comment "Rule, cited ATT&CK id and declaring source of the five bridge edges into ATT&CK (graph IMPLEMENTS, MITIGATED_BY, DETECTED_BY, COUNTERED_BY, DISRUPTS), as aligned list properties on the edge; RDF form is a reified statement. Extends core-ontology-v1.0 without modifying it." ;
+    owl:imports <http://www.motherhacker.me/kgcs/ontology/core#> .
+
+#################################################################
+# Classes
+#################################################################
+
+derivation:BridgeStatement a owl:Class ;
+    rdfs:subClassOf rdf:Statement ;
+    rdfs:label "bridge edge statement" ;
+    rdfs:comment "RDF reification of one bridge edge: rdf:predicate is kgcs:implemented_as, kgcs:mitigated_by, kgcs:detected_by, kgcs:countered_by or kgcs:disrupts, and rdf:subject / rdf:object are the ends of that edge. At most one per edge. Carries the edge properties ruleIds / citedIds / declaredBy. Graph: the relationship itself (no node label)." .
+
+#################################################################
+# List-valued properties (edge properties of the five bridges)
+#
+# Declared as owl:ObjectProperty because the value is an rdf:List
+# node; the list members are xsd:string literals. The three lists
+# of one statement have equal length and are index-aligned: entry i
+# of each describes the same declaration. Exact duplicates of a
+# (rule id, cited id, declaring source) entry collapse to one.
+#################################################################
+
+derivation:ruleIds a owl:ObjectProperty ;
+    rdfs:domain derivation:BridgeStatement ;
+    rdfs:range rdf:List ;
+    rdfs:label "rule ids" ;
+    rdfs:comment "Ordered list: the rule that turns each declaration into this edge. Members xsd:string in {declared, subtechnique_rollup, revoked_remap, revoked_remap+subtechnique_rollup, inherited_from_revoked, inherited_from_revoked+subtechnique_rollup}. Graph edge property: ruleIds (string list)." .
+
+derivation:citedIds a owl:ObjectProperty ;
+    rdfs:domain derivation:BridgeStatement ;
+    rdfs:range rdf:List ;
+    rdfs:label "cited ids" ;
+    rdfs:comment "Ordered list, aligned with ruleIds: the ATT&CK id as the source cites it, before any roll-up or remap (for an inherited declaration, the id of the revoked object that carries it). ATT&CK id form (T1059, T1059.001): where a source writes the id without the T prefix, the prefix is added and nothing else is rewritten. Members xsd:string. Graph edge property: citedIds (string list)." .
+
+derivation:declaringSources a owl:ObjectProperty ;
+    rdfs:domain derivation:BridgeStatement ;
+    rdfs:range rdf:List ;
+    rdfs:label "declaring sources" ;
+    rdfs:comment "Ordered list, aligned with ruleIds: the source that makes each declaration. Members xsd:string in {CAPEC, ATTCK, D3FEND, CAR, SHIELD, ENGAGE}. Graph edge property: declaredBy (string list)." .

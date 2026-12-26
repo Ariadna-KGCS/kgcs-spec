@@ -160,3 +160,32 @@ too.
 - The ATT&CK release loaded is recorded in `BuildMetadata.sourceSnapshots`
   as a single `ATTCK` key with a deterministic value: if all three bundles (enterprise, mobile, ics) carry an `x-mitre-collection` object with the same `x_mitre_version`, that release (`ATTCK=18.1`); otherwise `ATTCK=download:<date>;modified-max:<max modified across the three bundles>`. The `x-mitre-matrix` `x_mitre_version` (2.0 / 1.0) is that object's own version, not the ATT&CK release, and is never used. Today's STIX 2.0 bundles carry no `x-mitre-collection`, so the value is `ATTCK=download:2026-09-06;modified-max:2026-08-04` (`mapping-coverage-matrix-v1.1.md`, "Build metadata";
   `shapes/build.shacl.ttl` header).
+
+## v1.3 — Provenance of the edges into ATT&CK
+
+**Revoked and deprecated targets: all five bridges.** The v1.1 rule above
+applies to `IMPLEMENTS` (CAPEC and ATT&CK references), `MITIGATED_BY`
+(D3FEND), `DETECTED_BY` (CAR), `COUNTERED_BY` (SHIELD) and `DISRUPTS`
+(ENGAGE). v1.1 named only the CAPEC and D3FEND bridges. A revoked id is
+remapped to its live successor; a deprecated or unresolved one gets no edge
+and is counted, per bridge, in `BuildMetadata.loadCounters`.
+
+**Properties.** Every edge of the five carries `ruleIds`, `citedIds` and
+`declaredBy` (`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned
+lists, one entry per declaration behind the edge. An edge without them comes
+from a build before 1.3.
+
+**`IMPLEMENTS` declared by ATT&CK.** A `capec` entry in the
+`external_references` of an `attack-pattern` is a declaration with
+`declaredBy` `ATTCK`; `citedIds` is the `x_mitre_id` of the object that
+carries the reference. Rules applied:
+
+| `ruleIds` | When |
+| --- | --- |
+| `declared` | the object is a live technique |
+| `subtechnique_rollup` | the object is a live sub-technique; the edge is on its parent |
+| `inherited_from_revoked` | the object is revoked and its successor is a technique; the edge is on the successor |
+| `inherited_from_revoked+subtechnique_rollup` | the object is revoked and its successor is a sub-technique; the edge is on the successor's parent |
+
+The roll-up to the parent is applied to `IMPLEMENTS` only. The rules of the
+other declaring sources are in the "v1.3" section of their mappings.

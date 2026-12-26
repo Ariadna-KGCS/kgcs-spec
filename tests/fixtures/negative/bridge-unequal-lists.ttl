@@ -1,0 +1,15 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix kgcs:   <http://www.motherhacker.me/kgcs/ontology/core#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
+@prefix fx:     <urn:kgcs:fixture:> .
+
+# derivation.shacl BridgeStatementShape: two rule ids and two declaring
+# sources but only one cited id - the aligned lists of the MITIGATED_BY edge
+# (T1059, D3-PA) have unequal length (ADR-0009).
+fx:br-neg-unequal a derivation:BridgeStatement ;
+    rdf:subject fx:t1059 ;
+    rdf:predicate kgcs:mitigated_by ;
+    rdf:object fx:d3-pa ;
+    derivation:ruleIds ( "declared" "revoked_remap" ) ;
+    derivation:citedIds ( "T1059" ) ;
+    derivation:declaringSources ( "D3FEND" "D3FEND" ) .

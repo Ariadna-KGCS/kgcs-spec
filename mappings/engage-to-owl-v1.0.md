@@ -492,3 +492,21 @@ ENGAGE mapping to KGCS OWL provides a complete hierarchical representation of th
 
 The ontology implementation will define engage:* properties and classes following this specification, enabling KGCS users to reason about engagement strategies, adversary vulnerabilities, and defensive-offensive alignment in a unified cybersecurity knowledge graph.
 
+## v1.3 — Provenance of `DISRUPTS`
+
+Every `DISRUPTS` edge carries `ruleIds`, `citedIds` and `declaredBy`
+(`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned lists, one entry
+per declaration behind the edge. `declaredBy` is `ENGAGE`; `citedIds` is
+`attack_techniques[].id` as written. Rules applied:
+
+| `ruleIds` | When |
+| --- | --- |
+| `declared` | the cited id is a live technique or sub-technique |
+| `revoked_remap` | the cited id is revoked; the edge is on its live successor |
+
+There is no roll-up: a cited sub-technique keeps the edge on the
+sub-technique.
+
+Revoked targets are remapped, and deprecated or unresolved ones are counted
+(`attck-to-owl-v1.0.md`, "v1.3"). In the reference pipeline up to spec 1.2.1,
+a row of this source that cited a revoked id produced no edge.

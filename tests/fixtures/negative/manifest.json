@@ -785,5 +785,66 @@
         "severity": "sh:Violation"
       }
     ]
+  },
+  "bridge-unequal-lists.ttl": {
+    "description": "derivation.shacl v1.0 bridge-edge provenance: aligned ruleIds/citedIds/declaringSources lists of unequal length (ADR-0009)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:br-neg-unequal",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "bridge-unknown-rule.ttl": {
+    "description": "derivation.shacl v1.0 bridge-edge provenance: ruleIds member outside the closed vocabulary",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:br-neg-rule",
+        "path": "derivation#ruleIds/rdf:rest*/rdf:first",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "bridge-unknown-declarer.ttl": {
+    "description": "derivation.shacl v1.0 bridge-edge provenance: declaringSources member outside the closed vocabulary",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:br-neg-declarer",
+        "path": "derivation#declaringSources/rdf:rest*/rdf:first",
+        "constraint": "sh:InConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "bridge-statement-without-edge.ttl": {
+    "description": "derivation.shacl v1.0 bridge-edge provenance: statement reifying a triple that is not in the graph",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:br-neg-no-edge",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
+  },
+  "bridge-duplicate-statement.ttl": {
+    "description": "derivation.shacl v1.0 bridge-edge provenance: two statements for one edge (CAPEC-63, T1059)",
+    "expected": [
+      {
+        "focus": "urn:kgcs:fixture:br-capec-63-t1059",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      },
+      {
+        "focus": "urn:kgcs:fixture:br-capec-63-t1059-dup",
+        "path": null,
+        "constraint": "sh:SPARQLConstraintComponent",
+        "severity": "sh:Violation"
+      }
+    ]
   }
 }

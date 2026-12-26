@@ -29,6 +29,7 @@
 @prefix epss:   <http://www.motherhacker.me/kgcs/ontology/epss#> .
 @prefix ssvc:   <http://www.motherhacker.me/kgcs/ontology/ssvc#> .
 @prefix atlas:  <http://www.motherhacker.me/kgcs/ontology/atlas#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
 @prefix fx:     <urn:kgcs:fixture:> .
 
 # --- CPE ---------------------------------------------------------------------
@@ -318,6 +319,26 @@ fx:t1059 kgcs:mitigated_by fx:d3-pa ;
     kgcs:countered_by fx:dte0001 .
 
 fx:eac0001 kgcs:disrupts fx:t1059 .
+
+# Bridge-edge provenance (derivation-provenance-v1.0.owl, ADR-0009): one
+# statement per annotated edge. CAPEC cites T1059 and its sub-technique
+# T1059.001 for CAPEC-63; both declarations land on the one IMPLEMENTS edge.
+
+fx:br-capec-63-t1059 a derivation:BridgeStatement ;
+    rdf:subject fx:capec-63 ;
+    rdf:predicate kgcs:implemented_as ;
+    rdf:object fx:t1059 ;
+    derivation:ruleIds ( "declared" "subtechnique_rollup" ) ;
+    derivation:citedIds ( "T1059" "T1059.001" ) ;
+    derivation:declaringSources ( "CAPEC" "CAPEC" ) .
+
+fx:br-eac0001-t1059 a derivation:BridgeStatement ;
+    rdf:subject fx:eac0001 ;
+    rdf:predicate kgcs:disrupts ;
+    rdf:object fx:t1059 ;
+    derivation:ruleIds ( "declared" ) ;
+    derivation:citedIds ( "T1059" ) ;
+    derivation:declaringSources ( "ENGAGE" ) .
 
 # --- Build metadata (build-metadata-v1.1.owl) --------------------------------
 

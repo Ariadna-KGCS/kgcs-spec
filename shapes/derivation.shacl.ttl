@@ -1,0 +1,171 @@
+# KGCS derivation provenance SHACL Shapes v1.0 (spec v1.3)
+#
+# Validates the provenance of the five bridge edges into ATT&CK
+# (derivation-provenance-v1.0.owl, ADR-0009).
+#
+# Graph: IMPLEMENTS, MITIGATED_BY, DETECTED_BY, COUNTERED_BY and DISRUPTS
+# edges carry aligned list properties
+#   ruleIds     'declared' | 'subtechnique_rollup' | 'revoked_remap' |
+#               'revoked_remap+subtechnique_rollup' | 'inherited_from_revoked' |
+#               'inherited_from_revoked+subtechnique_rollup'
+#   citedIds    the ATT&CK id as the source cites it
+#   declaredBy  'CAPEC' | 'ATTCK' | 'D3FEND' | 'CAR' | 'SHIELD' | 'ENGAGE'
+# one entry per declaration, same order in all three.
+# RDF: one derivation:BridgeStatement (rdf:Statement) per annotated edge whose
+# derivation:ruleIds, derivation:citedIds and derivation:declaringSources hold
+# rdf:List values. List members are reached with the path
+# prop / rdf:rest* / rdf:first.
+#
+# No coverage shape: the example individuals embedded in the frozen SHIELD and
+# ENGAGE modules would raise it. That every bridge edge of a build carries
+# provenance is a pipeline post-load check (ADR-0009).
+
+@prefix sh:         <http://www.w3.org/ns/shacl#> .
+@prefix xsd:        <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf:        <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix owl:        <http://www.w3.org/2002/07/owl#> .
+@prefix kgcs:       <http://www.motherhacker.me/kgcs/ontology/core#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
+
+derivation:DerivationShapesPrefixes
+    a owl:Ontology ;
+    sh:declare [
+        sh:prefix "derivation" ;
+        sh:namespace "http://www.motherhacker.me/kgcs/ontology/derivation#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "rdf" ;
+        sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
+    ] .
+
+derivation:BridgeStatementShape
+    a sh:NodeShape ;
+    sh:targetClass derivation:BridgeStatement ;
+    # Severity of the SPARQL constraints below is the shape's (SHACL 1.0:
+    # sh:severity is read from the shape, not from sh:SPARQLConstraint).
+    sh:severity sh:Violation ;
+
+    # the reified edge: one of the five bridges into ATT&CK
+    sh:property [
+        sh:path rdf:subject ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Bridge statement must have exactly one rdf:subject." ;
+        sh:severity sh:Violation ;
+    ] ;
+    sh:property [
+        sh:path rdf:predicate ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( kgcs:implemented_as kgcs:mitigated_by kgcs:detected_by
+                kgcs:countered_by kgcs:disrupts ) ;
+        sh:message "Bridge statement must have exactly one rdf:predicate among kgcs:implemented_as, mitigated_by, detected_by, countered_by and disrupts." ;
+        sh:severity sh:Violation ;
+    ] ;
+    sh:property [
+        sh:path rdf:object ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Bridge statement must have exactly one rdf:object." ;
+        sh:severity sh:Violation ;
+    ] ;
+
+    # ruleIds: exactly one non-empty rdf:List of rule ids
+    sh:property [
+        sh:path derivation:ruleIds ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Bridge statement must have exactly one ruleIds list." ;
+        sh:severity sh:Violation ;
+    ] ;
+    sh:property [
+        sh:path ( derivation:ruleIds [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:in ( "declared"
+                "subtechnique_rollup"
+                "revoked_remap"
+                "revoked_remap+subtechnique_rollup"
+                "inherited_from_revoked"
+                "inherited_from_revoked+subtechnique_rollup" ) ;
+        sh:message "ruleIds members must be 'declared', 'subtechnique_rollup', 'revoked_remap', 'revoked_remap+subtechnique_rollup', 'inherited_from_revoked' or 'inherited_from_revoked+subtechnique_rollup'." ;
+        sh:severity sh:Violation ;
+    ] ;
+
+    # citedIds: exactly one non-empty rdf:List of strings
+    sh:property [
+        sh:path derivation:citedIds ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Bridge statement must have exactly one citedIds list." ;
+        sh:severity sh:Violation ;
+    ] ;
+    sh:property [
+        sh:path ( derivation:citedIds [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "citedIds must be a non-empty list of ATT&CK id strings." ;
+        sh:severity sh:Violation ;
+    ] ;
+
+    # declaringSources: exactly one non-empty rdf:List of source keys
+    sh:property [
+        sh:path derivation:declaringSources ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Bridge statement must have exactly one declaringSources list." ;
+        sh:severity sh:Violation ;
+    ] ;
+    sh:property [
+        sh:path ( derivation:declaringSources [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:in ( "CAPEC" "ATTCK" "D3FEND" "CAR" "SHIELD" "ENGAGE" ) ;
+        sh:message "declaringSources members must be 'CAPEC', 'ATTCK', 'D3FEND', 'CAR', 'SHIELD' or 'ENGAGE'." ;
+        sh:severity sh:Violation ;
+    ] ;
+
+    # aligned lists: ruleIds, citedIds and declaringSources have the same length
+    # (rdf:rest* reaches each list cell once; cells are counted, not members,
+    # so repeated values such as ["CAPEC", "CAPEC"] count twice)
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes derivation:DerivationShapesPrefixes ;
+        sh:message "ruleIds, citedIds and declaringSources must be index-aligned lists of equal length (one entry per declaration)." ;
+        sh:select """
+            SELECT $this WHERE {
+                $this derivation:ruleIds/rdf:rest* ?a . FILTER (?a != rdf:nil)
+                $this derivation:citedIds/rdf:rest* ?b . FILTER (?b != rdf:nil)
+                $this derivation:declaringSources/rdf:rest* ?c . FILTER (?c != rdf:nil)
+            }
+            GROUP BY $this
+            HAVING (COUNT(DISTINCT ?a) != COUNT(DISTINCT ?b) || COUNT(DISTINCT ?a) != COUNT(DISTINCT ?c))
+        """ ;
+    ] ;
+
+    # one statement per edge
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes derivation:DerivationShapesPrefixes ;
+        sh:message "Exactly one bridge statement per edge: another statement reifies the same triple." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this rdf:subject ?s ; rdf:predicate ?p ; rdf:object ?o .
+                ?value a derivation:BridgeStatement ;
+                       rdf:subject ?s ; rdf:predicate ?p ; rdf:object ?o .
+                FILTER (?value != $this)
+            }
+        """ ;
+    ] ;
+
+    # the statement annotates an edge that exists
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes derivation:DerivationShapesPrefixes ;
+        sh:message "Bridge statement reifies a triple that is not in the graph." ;
+        sh:select """
+            SELECT $this WHERE {
+                $this rdf:subject ?s ; rdf:predicate ?p ; rdf:object ?o .
+                FILTER NOT EXISTS { ?s ?p ?o }
+            }
+        """ ;
+    ] .

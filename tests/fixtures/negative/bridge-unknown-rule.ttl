@@ -1,0 +1,14 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix kgcs:   <http://www.motherhacker.me/kgcs/ontology/core#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
+@prefix fx:     <urn:kgcs:fixture:> .
+
+# derivation.shacl BridgeStatementShape: a ruleIds member outside the closed
+# vocabulary. Lists are aligned and of equal length.
+fx:br-neg-rule a derivation:BridgeStatement ;
+    rdf:subject fx:t1059 ;
+    rdf:predicate kgcs:detected_by ;
+    rdf:object fx:car-2013-01-002 ;
+    derivation:ruleIds ( "guessed" ) ;
+    derivation:citedIds ( "T1059" ) ;
+    derivation:declaringSources ( "CAR" ) .

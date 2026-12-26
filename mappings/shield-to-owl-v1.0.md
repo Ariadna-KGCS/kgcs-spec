@@ -556,3 +556,22 @@ This mapping specification defines the complete transformation of MITRE SHIELD a
 5. **SPARQL Queryability:** Rich query patterns supporting defensive coverage analysis and threat-defense alignment
 
 6. **Extensibility:** Support for future technique, opportunity, and procedure expansion while maintaining semantic integrity
+
+## v1.3 — Provenance of `COUNTERED_BY`
+
+Every `COUNTERED_BY` edge carries `ruleIds`, `citedIds` and `declaredBy`
+(`derivation-provenance-v1.0.owl`, ADR-0009): index-aligned lists, one entry
+per declaration behind the edge. `declaredBy` is `SHIELD`; `citedIds` is
+the ATT&CK technique id of the mapping record. Rules applied:
+
+| `ruleIds` | When |
+| --- | --- |
+| `declared` | the cited id is a live technique or sub-technique |
+| `revoked_remap` | the cited id is revoked; the edge is on its live successor |
+
+There is no roll-up: a cited sub-technique keeps the edge on the
+sub-technique.
+
+Revoked targets are remapped, and deprecated or unresolved ones are counted
+(`attck-to-owl-v1.0.md`, "v1.3"). In the reference pipeline up to spec 1.2.1,
+a row of this source that cited a revoked id produced no edge.

@@ -1,0 +1,14 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix kgcs:   <http://www.motherhacker.me/kgcs/ontology/core#> .
+@prefix derivation: <http://www.motherhacker.me/kgcs/ontology/derivation#> .
+@prefix fx:     <urn:kgcs:fixture:> .
+
+# derivation.shacl BridgeStatementShape: a statement for a MITIGATED_BY edge
+# (T1059.001, D3-PA) that is not in the graph.
+fx:br-neg-no-edge a derivation:BridgeStatement ;
+    rdf:subject fx:t1059-001 ;
+    rdf:predicate kgcs:mitigated_by ;
+    rdf:object fx:d3-pa ;
+    derivation:ruleIds ( "declared" ) ;
+    derivation:citedIds ( "T1059.001" ) ;
+    derivation:declaringSources ( "D3FEND" ) .
