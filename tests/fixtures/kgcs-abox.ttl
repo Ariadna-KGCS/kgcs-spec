@@ -319,7 +319,7 @@ fx:t1059 kgcs:mitigated_by fx:d3-pa ;
 
 fx:eac0001 kgcs:disrupts fx:t1059 .
 
-# --- Build metadata (build-metadata-v1.0.owl) --------------------------------
+# --- Build metadata (build-metadata-v1.1.owl) --------------------------------
 
 fx:build-1 a build:BuildMetadata ;
     build:spec_version "1.2.0" ;
@@ -327,4 +327,5 @@ fx:build-1 a build:BuildMetadata ;
     build:pipeline_commit "b681e90" ;
     build:source_snapshot "CWE=4.20" , "CAPEC=3.9" , "D3FEND=1.3.0" ,
         "ATTCK=download:2026-09-06;modified-max:2026-08-04" , "CVE=2026-09-01T03:00:00Z" ,
-        "KEV=2026.09.25" , "EPSS=2026-09-27;model:v2026.06.15" , "ATLAS=2026.09" .
+        "KEV=2026.09.25" , "EPSS=2026-09-27;model:v2026.06.15" , "ATLAS=2026.09" ;
+    build:load_counter "KEV.dropped_no_vulnerability=1" , "CWE.caused_by_placeholder=66423" .

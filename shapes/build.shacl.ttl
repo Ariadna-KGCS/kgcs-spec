@@ -1,7 +1,7 @@
-# KGCS Build Metadata SHACL Shapes v1.2
+# KGCS Build Metadata SHACL Shapes v1.3
 #
 # Validates the BuildMetadata node against the build-metadata module
-# (ontology/extensions/build-metadata-v1.0.owl).
+# (ontology/extensions/build-metadata-v1.1.owl).
 #
 # v1.1: at most one sourceSnapshots value per SOURCE, so each value names the
 # exact release loaded for that standard (e.g. CAPEC=3.9, CWE=4.20,
@@ -30,6 +30,9 @@
 # loaded, e.g. ATLAS=2026.09; never the ATLAS-latest.yaml symlink). The frozen OWL comment
 # on build:source_snapshot lists the ten v1.0 sources; the pattern below is
 # the normative vocabulary.
+#
+# v1.3: loadCounters (build:load_counter, build-metadata v1.1), optional:
+# "<STEP>.<counter>=<n>" values, at most one value per <STEP>.<counter> key.
 #
 # Enforcement level: STRICT (reject at ingest)
 #
@@ -89,6 +92,15 @@ build:BuildMetadataShape
         sh:severity sh:Violation ;
     ] ;
 
+    # load_counter (v1.3): optional "<STEP>.<counter>=<n>" values
+    sh:property [
+        sh:path build:load_counter ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Z0-9]+\\.[a-z0-9_]+=[0-9]+$" ;
+        sh:message "BuildMetadata.loadCounters values must be <STEP>.<counter>=<n>." ;
+        sh:severity sh:Violation ;
+    ] ;
+
     # v1.1: one snapshot per SOURCE - the value is the exact release of that
     # standard, never a list of candidates (severity is read from the shape)
     sh:severity sh:Violation ;
@@ -100,6 +112,20 @@ build:BuildMetadataShape
             SELECT $this ?value ?path WHERE {
                 $this build:source_snapshot ?value , ?other .
                 BIND (build:source_snapshot AS ?path)
+                FILTER (?other != ?value && STRBEFORE(STR(?other), "=") = STRBEFORE(STR(?value), "="))
+            }
+        """ ;
+    ] ;
+
+    # v1.3: one value per <STEP>.<counter> key
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes build:BuildShapesPrefixes ;
+        sh:message "BuildMetadata.loadCounters must hold at most one value per <STEP>.<counter> key." ;
+        sh:select """
+            SELECT $this ?value ?path WHERE {
+                $this build:load_counter ?value , ?other .
+                BIND (build:load_counter AS ?path)
                 FILTER (?other != ?value && STRBEFORE(STR(?other), "=") = STRBEFORE(STR(?value), "="))
             }
         """ ;
