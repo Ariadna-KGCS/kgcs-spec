@@ -207,3 +207,57 @@ def test_atlas_root_stays_closed(bad):
 def test_atlas_truncation_note_is_the_shared_definition():
     assert load("atlas-response.json")["definitions"]["truncationNote"] \
         == load("systems-response.json")["definitions"]["truncationNote"]
+
+def req(intent, payload, **extra):
+    return {"version": "1.0", "correlation_id": "550e8400-e29b-41d4-a716-446655440000",
+            "agent": "master", "intent": intent, "payload": payload, **extra}
+
+@pytest.mark.parametrize("instance", [
+    req("atlas_lookup", {"atlasId": "AML.T0001"}), req("atlas_lookup", {"search": "prompt"}),
+    req("attack_path", {"cweIds": ["CWE-20", "CWE-917"]}),
+    req("coverage_map", {"attackIds": ["T1027", "T1499"]}),
+    req("vuln_lookup", {"cveId": "CVE-2021-44228"},
+        constraints={"include_applicability": True, "limit": 10, "offset": 10})])
+def test_request_accepts(instance):
+    assert errors("request-schema.json", instance) == []
+
+@pytest.mark.parametrize("instance", [
+    req("atlas_lookup", {}), req("attack_path", {"cweIds": []}),
+    req("vuln_lookup", {"cveId": "CVE-2021-44228"}, constraints={"limit": 0})])
+def test_request_rejects(instance):
+    assert errors("request-schema.json", instance)
+
+# Valid under the 1.2.1 schema, where payload is open: a new key must not narrow these.
+@pytest.mark.parametrize("instance", [
+    req("attack_path", {"cveId": "CVE-2021-44228"}), req("attack_path", {"cweId": "CWE-917"}),
+    req("attack_path", {"cweId": "CWE-917", "cweIds": "x"}),
+    req("coverage_map", {"attackId": "T1027.001"}),
+    req("coverage_map", {"attackId": "T1027", "attackIds": []})],
+    ids=["cve", "cwe", "cwe-extra-key", "attack-id", "attack-id-extra-key"])
+def test_request_still_accepts(instance):
+    assert errors("request-schema.json", instance) == []
+
+@pytest.mark.parametrize("instance", [
+    req("atlas_lookup", {"atlasId": "AML.T0091.000"}, agent="atlas"),
+    req("atlas_lookup", {"search": "abc"}), req("atlas_lookup", {"search": "x" * 100}),
+    req("vuln_lookup", {"cveId": "CVE-2021-44228"}, constraints={"limit": 500, "offset": 0})],
+    ids=["atlas-agent", "search-min", "search-max", "paging-bounds"])
+def test_request_accepts_bounds(instance):
+    assert errors("request-schema.json", instance) == []
+
+@pytest.mark.parametrize("intent,payload", [
+    ("atlas_lookup", {"atlasId": "T1027"}),
+    ("atlas_lookup", {"atlasId": "T1027", "search": "prompt"}),
+    ("atlas_lookup", {"search": "ab"}), ("atlas_lookup", {"search": "x" * 101}),
+    ("attack_path", {"cweIds": ["917"]}), ("attack_path", {"cweIds": "CWE-917"}),
+    ("coverage_map", {}), ("coverage_map", {"attackIds": []}),
+    ("coverage_map", {"attackIds": ["TA0001"]}),
+    ("coverage_map", {"attackId": "TA0001", "attackIds": ["T1027"]})])
+def test_request_rejects_payload(intent, payload):
+    assert errors("request-schema.json", req(intent, payload))
+
+@pytest.mark.parametrize("constraints", [
+    {"limit": 501}, {"offset": -1}, {"include_applicability": "yes"}, {"page": 2}])
+def test_request_rejects_constraints(constraints):
+    assert errors("request-schema.json",
+                  req("vuln_lookup", {"cveId": "CVE-2021-44228"}, constraints=constraints))
