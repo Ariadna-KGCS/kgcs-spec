@@ -4,6 +4,8 @@ All notable changes to the KGCS standard. Consumers (`kgcs-pipeline`, `kgcs-serv
 
 ## [Unreleased]
 
+Documentation only; no artifact changes. `mappings/README.md` no longer shows the v1.2 and v1.3 loaders as pending, the glossary gives the CWE and CAPEC versions of the current build, `shapes/README.md` records the `PART_OF` loader fix as done, references to files outside the public repositories are removed, and the licence note names every source owner.
+
 ## [1.3.0] — 2026-12-26
 
 Graph content, bridge provenance and answer contracts for the query agents. No tagged `*-vX.Y.owl` file is modified; new terms arrive in new modules. The envelope `version` (`contracts/*.json`) stays `"1.0"`, and the envelope gains an optional `trace`; every contract change is additive for validation (not for what a request returns, see the upgrade notes), but the envelope is closed, so a consumer holding the 1.2 copy rejects a traced answer. One shape that already existed becomes stricter (`Vulnerability`, below). ADR-0009 and the ADR-0004 amendment of 2026-12-26 are **Accepted** (2026-12-26, HC); ADR-0005 stays **Proposed** and ships with this release as it stands.

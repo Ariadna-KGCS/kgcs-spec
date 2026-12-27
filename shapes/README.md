@@ -38,9 +38,10 @@ SH-CORE-06 only counts edges. That `PART_OF` stays inside the Technique's
 ATT&CK domain is checked by `attack:PartOfDomainCoherenceShape` in
 `attck.shacl.ttl` v1.1 (`sh:Violation`). **Graphs loaded with kgcs-pipeline
 pinned to spec 1.0.0 fail this shape by design (618 edges on kgcs-demo). The
-kgcs-pipeline loader change in session Q5 fixes this.** With the graph
-vocabulary for `domains`, this is the only v1.1 ATT&CK shape kgcs-demo
-fails (verified by Cypher on 2026-09-26: 0 nodes with a missing or
+loaders of kgcs-pipeline pinned to spec 1.1.0 or later no longer write those
+edges.** With the graph vocabulary for `domains`, this was the only v1.1 ATT&CK
+shape kgcs-demo
+failed (verified by Cypher on 2026-09-26: 0 nodes with a missing or
 out-of-vocabulary `domains`, 0 of 540 `SUBTECHNIQUE_OF` edges cross-domain).
 
 ## Decision leaves and `sh:closed` (v1.2)
@@ -84,7 +85,7 @@ because Violation is the default.
 
 ## v1.1 Candidates — D3FEND semantic constraints
 
-`d3fend.shacl.ttl` v1.0 validates identity only (`d3fendId`, `name`). Design intent from an exploratory draft (archived in `kgcs-research/notes/d3fend-shacl-shapes-v1.0-draft.md`) proposes semantic constraints for a future `d3fend.shacl.ttl` v1.1:
+`d3fend.shacl.ttl` v1.0 validates identity only (`d3fendId`, `name`). Design intent from an exploratory draft (kept outside this repository) proposes semantic constraints for a future `d3fend.shacl.ttl` v1.1:
 
 - `countersTechnique`: every DefensiveTechnique must counter >= 1 ATT&CK Technique.
 - `producesEffect`: mandatory, from a controlled DefensiveEffect vocabulary (Detect, Prevent, Delay, Degrade, Disrupt, Contain, Restore, Reveal).
@@ -116,7 +117,7 @@ The alignment only takes effect under materialisation. The harness fixes the mod
 
 ## Future design intent (from archived drafts)
 
-Two exploratory drafts (archived in `kgcs-research/notes/shacl-constraints-draft.md` and `shacl-profiles-draft.md`) contain design intent worth considering when the corresponding extensions exist. Not implementable today — they target extensions (Incident, Risk, ThreatActor) that are not part of the frozen v1.0 baseline:
+Two exploratory drafts (kept outside this repository) contain design intent worth considering when the corresponding extensions exist. Not implementable today — they target extensions (Incident, Risk, ThreatActor) that are not part of the frozen v1.0 baseline:
 
 - **Extension guardrails**: evidence-backed incidents, claim-based attribution (never direct Incident -> ThreatActor), risk scores that cannot override CVSS.
 - **Trust-tier SHACL profiles (SOC / Exec / AI)**: same graph, different validation contracts per consumer — SOC requires evidence and high confidence; Exec allows aggregated attribution with mandatory rationale; AI forbids cross-extension jumps and unanchored risk.

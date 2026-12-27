@@ -11,8 +11,8 @@
 | **CPE** | Platform identifiers | NVD | 2.3 |
 | **CVE** | Vulnerabilities | NVD | 2020 format |
 | **CVSS** | Vulnerability severity | NVD/FIRST | v2.0, v3.1, v4.0 |
-| **CWE** | Software weaknesses | MITRE | 4.14 |
-| **CAPEC** | Attack patterns | MITRE | 3.14 |
+| **CWE** | Software weaknesses | MITRE | 5.1 |
+| **CAPEC** | Attack patterns | MITRE | 3.9 |
 | **ATT&CK** | Adversary tactics & techniques | MITRE | STIX 2.1 |
 | **D3FEND** | Defense techniques | MITRE | 1.3 |
 | **CAR** | Detection analytics | MITRE | Latest |
@@ -394,8 +394,7 @@ ThreatActor: "APT-X (HIGH confidence)"
 
 ## References
 
-- `architecture.md` (in `kgcs-server`) — 5-phase roadmap
-- `governance.md` (in `kgcs-server`) — Data policies
+- `docs/architecture/architecture.md` (in `kgcs-server`) — Architecture of the query server
 - Approved Cypher query templates — `agents/*/cypher_templates.py` (in `kgcs-server`)
 - NVD: <https://nvd.nist.gov/>
 - CISA KEV: <https://www.cisa.gov/known-exploited-vulnerabilities-catalog>
